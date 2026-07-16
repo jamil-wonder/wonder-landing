@@ -10,7 +10,7 @@ export const Route = createFileRoute("/solutions/$slug")({
     return { s };
   },
   head: ({ loaderData }) => ({
-    meta: loaderData ? [{ title: `${loaderData.s.title} — Orbitrank` }, { name: "description", content: loaderData.s.subtitle }] : [{ title: "Solutions" }, { name: "robots", content: "noindex" }],
+    meta: loaderData ? [{ title: `${loaderData.s.title} — Wonderscore` }, { name: "description", content: loaderData.s.subtitle }] : [{ title: "Solutions" }, { name: "robots", content: "noindex" }],
   }),
   component: Detail,
   notFoundComponent: () => <SiteLayout><Section><h1 className="font-heading text-4xl">Solution not found.</h1></Section></SiteLayout>,

@@ -4,7 +4,7 @@ import { Section, Eyebrow, ArrowRight } from "@/components/site/primitives";
 import { tools } from "@/data/site";
 
 export const Route = createFileRoute("/tools/")({
-  head: () => ({ meta: [{ title: "Free tools — Orbitrank" }, { name: "description", content: "Free tools to check your AI visibility, GEO score, and content structure." }] }),
+  head: () => ({ meta: [{ title: "Free tools — Wonderscore" }, { name: "description", content: "Free tools to check your AI visibility, GEO score, and content structure." }] }),
   component: ToolsPage,
 });
 

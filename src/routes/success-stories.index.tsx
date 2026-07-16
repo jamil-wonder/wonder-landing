@@ -4,7 +4,7 @@ import { Section, Eyebrow, ArrowRight } from "@/components/site/primitives";
 import { stories } from "@/data/site";
 
 export const Route = createFileRoute("/success-stories/")({
-  head: () => ({ meta: [{ title: "Success stories — Orbitrank" }, { name: "description", content: "Real teams growing their organic and AI traffic with Orbitrank." }] }),
+  head: () => ({ meta: [{ title: "Success stories — Wonderscore" }, { name: "description", content: "Real teams growing their organic and AI traffic with Wonderscore." }] }),
   component: List,
 });
 
@@ -25,7 +25,7 @@ function List() {
               <div className="mt-6 grid grid-cols-3 gap-3">
                 {s.metrics.map((m) => (
                   <div key={m.k}>
-                    <div className="font-heading text-2xl font-semibold text-[var(--m-accent-2)]">{m.v}</div>
+                    <div className="font-heading text-2xl font-semibold text-[var(--m-ink)]">{m.v}</div>
                     <div className="text-[11px] text-[var(--m-ink-muted)]">{m.k}</div>
                   </div>
                 ))}

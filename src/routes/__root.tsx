@@ -50,14 +50,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Orbitrank — AI SEO agents for ChatGPT, Claude & Gemini" },
+      { title: "Wonderscore — AI SEO agents for ChatGPT, Claude & Gemini" },
       {
         name: "description",
         content:
           "Your AI CMO for ChatGPT, Claude and Gemini. Six agents automate SEO content, schema, citations, and technical fixes — one flat plan, 7-day free trial.",
       },
-      { name: "author", content: "Orbitrank" },
-      { property: "og:title", content: "Orbitrank — AI SEO agents for ChatGPT, Claude & Gemini" },
+      { name: "author", content: "Wonderscore" },
+      { property: "og:title", content: "Wonderscore — AI SEO agents for ChatGPT, Claude & Gemini" },
       { property: "og:description", content: "Six AI marketing agents that get your brand cited across every answer engine." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -69,7 +69,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
       },
     ],
   }),

@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 
-export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Container({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return <div className={`container-page ${className}`}>{children}</div>;
 }
 
@@ -30,18 +36,29 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 }
 
 /** L-shaped corner marker frame — 4 corners, 20px pen strokes */
-export function MarkerFrame({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function MarkerFrame({
+  children,
+  className = "",
+  markerSize = "h-5 w-5",
+}: {
+  children: ReactNode;
+  className?: string;
+  markerSize?: string;
+}) {
   return (
     <div className={`relative ${className}`}>
       {(["tl", "tr", "bl", "br"] as const).map((c) => (
         <span
           key={c}
           aria-hidden
-          className={`pointer-events-none absolute h-5 w-5 border-[var(--m-border)] ${
-            c === "tl" ? "left-0 top-0 border-l border-t" :
-            c === "tr" ? "right-0 top-0 border-r border-t" :
-            c === "bl" ? "left-0 bottom-0 border-l border-b" :
-            "right-0 bottom-0 border-r border-b"
+          className={`pointer-events-none absolute border-[oklch(0.76_0.02_250)] ${markerSize} ${
+            c === "tl"
+              ? "-left-1.5 -top-1.5 border-l border-t"
+              : c === "tr"
+                ? "-right-1.5 -top-1.5 border-r border-t"
+                : c === "bl"
+                  ? "-left-1.5 -bottom-1.5 border-l border-b"
+                  : "-right-1.5 -bottom-1.5 border-r border-b"
           }`}
         />
       ))}
@@ -53,20 +70,36 @@ export function MarkerFrame({ children, className = "" }: { children: ReactNode;
 export function RocketMark({ className = "h-6 w-6" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden>
+      <defs>
+        <linearGradient id="brand-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#3B82F6" />
+          <stop offset="50%" stopColor="#8B5CF6" />
+          <stop offset="100%" stopColor="#EC4899" />
+        </linearGradient>
+      </defs>
       <path
-        d="M14.5 3c3 .5 5.5 3 6 6l-3.5 3.5-2-.2-3.7 3.7c-.6.6-1.4.8-2.1.5l-2.1 2.1a1 1 0 0 1-1.4-1.4l2.1-2.1c-.3-.7-.1-1.5.5-2.1l3.7-3.7-.2-2L14.5 3Z"
-        fill="var(--m-accent)"
+        d="M12 24C12 17.373 17.373 12 24 12C17.373 12 12 6.627 12 0C12 6.627 6.627 12 0 12C6.627 12 12 17.373 12 24Z"
+        fill="url(#brand-gradient)"
       />
-      <circle cx="15.5" cy="8.5" r="1.2" fill="#fff" />
-      <path d="M6 15l-2 4 4-2" stroke="var(--m-accent-2)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export function ArrowRight({ className = "h-4 w-4" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 20 20" className={className} fill="none" aria-hidden>
-      <path d="M4 10h12m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      className="lucide lucide-chevron-right-icon lucide-chevron-right"
+    >
+      <path d="m9 18 6-6-6-6" />
     </svg>
   );
 }

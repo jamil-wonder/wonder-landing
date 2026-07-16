@@ -1,7 +1,7 @@
 export const brand = {
-  name: "Orbitrank",
+  name: "Wonderscore",
   tagline: "Your AI CMO for ChatGPT, Claude & Gemini",
-  domain: "orbitrank.example",
+  domain: "wonderscore.ai",
 };
 
 export const nav = [
@@ -139,17 +139,71 @@ export const tools = [
 ];
 
 export const faqs = [
-  { q: "I have zero SEO experience. Can I still use Orbitrank?", a: "Yes. Every agent is opinionated — you approve, we do the work. Setup takes under 10 minutes." },
-  { q: "How is this different from a traditional SEO agency?", a: "Instead of one person on retainer, six agents run in parallel, publish continuously, and give you a shared brief across research, writing, backlinks, and analytics." },
-  { q: "Will Google or AI engines penalize AI-written content?", a: "Search engines penalize thin, low-value content — not AI-assisted content. Orbitrank ships briefs and drafts you review before publishing." },
-  { q: "Can AI-written content really rank in 2026?", a: "Yes, when it's built on real research, structured for answer engines, and reviewed by a human. That's exactly the workflow we automate." },
-  { q: "What types of articles does Orbitrank produce?", a: "Comparisons, category guides, city and use-case pages, product deep-dives, and long-form pillars — with citations and schema." },
-  { q: "How does Orbitrank keep article quality high?", a: "Every draft passes through a Writer + Research pair with brand voice, source-checks, and a manual approval step." },
+  {
+    q: "I have zero SEO experience. Can I still use Wonderscore?",
+    a: "Yes, absolutely! Wonderscore is designed to run on autopilot. Our agents autonomously discover opportunities, write content, and optimize your technical setup. You just review and approve drafts with a single click."
+  },
+  {
+    q: "How is this different from a traditional SEO agency?",
+    a: "Traditional agencies charge thousands of dollars a month for slow, manual reports. Wonderscore runs 24/7, continuously scans search models, generates optimized content briefs, deploys semantic changes, and builds authority instantly at a fraction of the cost."
+  },
+  {
+    q: "Will Google or AI engines penalize AI-written content?",
+    a: "No. Google's official guidelines state they reward high-quality content, regardless of how it is produced. Wonderscore writes authentic, fact-checked, human-grade articles that focus on searcher intent, which engines love."
+  },
+  {
+    q: "Can AI-written content really rank in 2026?",
+    a: "Yes, and it does every day. The key is original value, structured data, and depth. Wonderscore's agents research real-time data, integrate unique perspectives, and structure articles perfectly so they rank at the top."
+  },
+  {
+    q: "What types of articles does Wonderscore produce?",
+    a: "Wonderscore produces deep-dive guides, comparison articles, how-to tutorials, product reviews, and industry news. Every piece of content is custom-tailored to match your brand's voice and customer queries."
+  },
+  {
+    q: "How does Wonderscore keep article quality high?",
+    a: "We run a multi-agent validation process. One agent drafts, another fact-checks against live web sources, a third optimizes for SEO/GEO structures, and a final agent refines readability. This mimics an elite editorial newsroom."
+  },
+  {
+    q: "Do I need to write or edit any of the articles myself?",
+    a: "Only if you want to. Every article is generated as a fully formatted draft with images and links. You can edit them using our visual editor or simply hit 'Publish' to push them straight to your site."
+  },
+  {
+    q: "What format are the articles delivered in?",
+    a: "Articles are delivered directly into your Wonderscore dashboard as ready-to-publish rich-text pages. They are also automatically synced directly to your connected CMS (WordPress, Webflow, Shopify, etc.) as drafts."
+  },
+  {
+    q: "Are internal links included automatically?",
+    a: "Yes. Wonderscore maps your entire site structure and automatically inserts relevant, context-aware internal links into new articles to build a powerful crawlable hierarchy and transfer page authority."
+  },
+  {
+    q: "Which languages do you support?",
+    a: "We support over 50 languages natively, including Spanish, German, French, Japanese, Chinese, Arabic, and Portuguese. Content is written naturally by localized models, not just machine-translated."
+  },
+  {
+    q: "Are non-English articles just translated from English?",
+    a: "Never. Our agents write content from scratch in the target language to ensure correct idioms, local search intent, and native fluency, avoiding the awkward phrasing of simple machine translations."
+  },
+  {
+    q: "How long until I see results?",
+    a: "Most customers see their first crawled pages ranking in search engines and cited in AI models within 4 to 8 weeks. Organic traffic and authority build exponentially over 3 to 6 months of active publishing."
+  },
+  {
+    q: "Can I cancel my subscription anytime?",
+    a: "Yes. Wonderscore is a month-to-month service with no contracts or commitments. You can cancel your subscription with a single click inside your account settings whenever you like."
+  },
+  {
+    q: "What's your refund policy?",
+    a: "We offer a 7-day free trial so you can experience Wonderscore risk-free. If you forget to cancel or change your mind, send us an email within 48 hours of billing and we'll issue a full refund."
+  },
+  {
+    q: "Can I see a product walkthrough?",
+    a: "Of course! You can watch our interactive platform walkthrough on our homepage or sign up for a free account to test drive all our tools, agents, and dashboards firsthand."
+  }
 ];
 
 export const stats = [
   { v: "40%", label: "of buyers now start their search with AI" },
   { v: "30", label: "articles written and published every month" },
   { v: "50+", label: "languages from a single workspace" },
-  { v: "100+", label: "businesses already ranking with Orbitrank" },
+  { v: "100+", label: "businesses already ranking with Wonderscore" },
 ];

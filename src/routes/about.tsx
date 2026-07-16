@@ -3,7 +3,7 @@ import { SiteLayout } from "@/components/site/Layout";
 import { Section, Eyebrow, ArrowRight } from "@/components/site/primitives";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({ meta: [{ title: "About — Orbitrank" }, { name: "description", content: "We build AI marketing agents so small teams can outrank enterprises in the answer-engine era." }] }),
+  head: () => ({ meta: [{ title: "About — Wonderscore" }, { name: "description", content: "We build AI marketing agents so small teams can outrank enterprises in the answer-engine era." }] }),
   component: About,
 });
 
@@ -16,7 +16,7 @@ function About() {
           Small teams. Big footprint. Every answer engine.
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-[var(--m-ink-muted)]">
-          Orbitrank started when two founders realised their best customers were coming from ChatGPT, not Google. We built agents so any team could show up the same way.
+          Wonderscore started when two founders realised their best customers were coming from ChatGPT, not Google. We built agents so any team could show up the same way.
         </p>
       </Section>
       <Section>

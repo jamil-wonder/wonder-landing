@@ -8,7 +8,7 @@ const industries = [
 ];
 
 export const Route = createFileRoute("/seo-for/")({
-  head: () => ({ meta: [{ title: "SEO for every industry — Orbitrank" }, { name: "description", content: "AI SEO playbooks tailored to your industry." }] }),
+  head: () => ({ meta: [{ title: "SEO for every industry — Wonderscore" }, { name: "description", content: "AI SEO playbooks tailored to your industry." }] }),
   component: Idx,
 });
 

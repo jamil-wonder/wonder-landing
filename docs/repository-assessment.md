@@ -13,7 +13,7 @@
 - `src/styles.css` — shadcn default light/dark tokens (to extend with brand tokens)
 
 ## Decision
-Structure-only rebuild of moonrank.ai. Brand replaced with **Orbitrank** (rocket wordmark), all copy rewritten, testimonials/logos/avatars replaced with generic placeholders. Layout, section order, spacing scale, typography scale, and interactions mirror the reference.
+Structure-only rebuild of moonrank.ai. Brand replaced with **Wonderscore** (sparkle wordmark), all copy rewritten, testimonials/logos/avatars replaced with generic placeholders. Layout, section order, spacing scale, typography scale, and interactions mirror the reference.
 
 ## Files created / modified
 - `src/styles.css` — added brand tokens (m-ink, m-bg, m-accent, m-accent-2, m-border, mono/heading fonts)

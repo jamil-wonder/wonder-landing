@@ -11,7 +11,7 @@ export const Route = createFileRoute("/integrations/$slug")({
   },
   head: ({ loaderData }) => ({
     meta: loaderData
-      ? [{ title: `${loaderData.it.name} integration — Orbitrank` }, { name: "description", content: loaderData.it.blurb }]
+      ? [{ title: `${loaderData.it.name} integration — Wonderscore` }, { name: "description", content: loaderData.it.blurb }]
       : [{ title: "Integration" }, { name: "robots", content: "noindex" }],
   }),
   component: Detail,
@@ -25,7 +25,7 @@ function Detail() {
       <Section className="!pt-24">
         <div className="max-w-3xl">
           <Eyebrow>Integration · {it.name}</Eyebrow>
-          <h1 className="mt-5 font-heading font-semibold" style={{ fontSize: "clamp(36px,5vw,58px)", lineHeight: 1.1 }}>Orbitrank for {it.name}.</h1>
+          <h1 className="mt-5 font-heading font-semibold" style={{ fontSize: "clamp(36px,5vw,58px)", lineHeight: 1.1 }}>Wonderscore for {it.name}.</h1>
           <p className="mt-5 text-lg text-[var(--m-ink-muted)]">{it.blurb} Set it up once and every draft your Writer Agent finishes lands ready to schedule.</p>
           <div className="mt-8 flex gap-3">
             <Link to="/pricing" className="btn-primary">Try it free <ArrowRight /></Link>

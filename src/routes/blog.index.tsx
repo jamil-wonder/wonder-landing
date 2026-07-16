@@ -12,7 +12,7 @@ const posts = [
 ];
 
 export const Route = createFileRoute("/blog/")({
-  head: () => ({ meta: [{ title: "Blog — Orbitrank" }, { name: "description", content: "Playbooks, teardowns, and case studies on winning the answer-engine era." }] }),
+  head: () => ({ meta: [{ title: "Blog — Wonderscore" }, { name: "description", content: "Playbooks, teardowns, and case studies on winning the answer-engine era." }] }),
   component: BlogList,
 });
 

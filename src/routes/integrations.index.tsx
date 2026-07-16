@@ -4,7 +4,7 @@ import { Section, Eyebrow, ArrowRight } from "@/components/site/primitives";
 import { integrations } from "@/data/site";
 
 export const Route = createFileRoute("/integrations/")({
-  head: () => ({ meta: [{ title: "Integrations — Orbitrank" }, { name: "description", content: "Orbitrank publishes to your CMS natively. Shopify, Webflow, Framer, WordPress and more." }] }),
+  head: () => ({ meta: [{ title: "Integrations — Wonderscore" }, { name: "description", content: "Wonderscore publishes to your CMS natively. Shopify, Webflow, Framer, WordPress and more." }] }),
   component: List,
 });
 

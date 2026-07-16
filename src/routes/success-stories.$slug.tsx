@@ -11,7 +11,7 @@ export const Route = createFileRoute("/success-stories/$slug")({
   },
   head: ({ loaderData }) => ({
     meta: loaderData
-      ? [{ title: `${loaderData.story.brand} — Orbitrank case study` }, { name: "description", content: loaderData.story.headline }]
+      ? [{ title: `${loaderData.story.brand} — Wonderscore case study` }, { name: "description", content: loaderData.story.headline }]
       : [{ title: "Case study" }, { name: "robots", content: "noindex" }],
   }),
   component: Detail,
@@ -30,7 +30,7 @@ function Detail() {
           <div className="grid gap-6 md:grid-cols-3">
             {story.metrics.map((m: { k: string; v: string }) => (
               <div key={m.k}>
-                <div className="font-heading text-5xl font-semibold text-[var(--m-accent-2)]">{m.v}</div>
+                <div className="font-heading text-5xl font-semibold text-[var(--m-ink)]">{m.v}</div>
                 <div className="mt-1 text-sm text-[var(--m-ink-muted)]">{m.k}</div>
               </div>
             ))}
@@ -42,12 +42,12 @@ function Detail() {
             <p className="mt-3 text-[var(--m-ink-muted)]">{story.brand} was invisible to AI answer engines despite ranking well on classic search. Their content wasn't structured for citation.</p>
           </div>
           <div>
-            <h2 className="font-heading text-2xl font-semibold">What Orbitrank did</h2>
+            <h2 className="font-heading text-2xl font-semibold">What Wonderscore did</h2>
             <p className="mt-3 text-[var(--m-ink-muted)]">We ran the full agent suite: a research pass, weekly publishing cadence, structured schema, and a targeted backlink push. Analytics tracked lift across ChatGPT, Perplexity, and Google.</p>
           </div>
         </div>
         <div className="mt-14">
-          <Link to="/pricing" className="btn-primary">Try Orbitrank free <ArrowRight /></Link>
+          <Link to="/pricing" className="btn-primary">Try Wonderscore free <ArrowRight /></Link>
         </div>
       </Section>
     </SiteLayout>

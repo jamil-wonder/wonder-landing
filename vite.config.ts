@@ -23,7 +23,7 @@ export default defineConfig(({ command }) => {
       tailwindcss(),
       // Add nitro build support
       command === "build" && nitro({
-        defaultPreset: "cloudflare-module",
+        defaultPreset: process.env.NITRO_PRESET || "vercel",
       }),
     ].filter(Boolean),
     resolve: {

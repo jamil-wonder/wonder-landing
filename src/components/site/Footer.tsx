@@ -31,9 +31,22 @@ export function Footer() {
         ))}
       </div>
       <div className="border-t border-[var(--m-border)]">
-        <div className="container-page py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--m-ink-muted)]">
+        <div className="container-page py-5 flex flex-wrap items-center justify-between gap-6 text-xs text-[var(--m-ink-muted)]">
           <span>© {new Date().getFullYear()} {brand.name}. All rights reserved.</span>
-          <span>Made for the answer-engine era.</span>
+          <div className="flex items-center gap-3.5 select-none">
+            <span className="font-mono uppercase tracking-wider text-[var(--m-ink-muted)]">Follow Us</span>
+            <div className="flex items-center gap-3">
+              <a href="https://x.com/wonderscore" target="_blank" rel="noopener noreferrer" className="opacity-75 hover:opacity-100 transition-opacity p-1 flex items-center justify-center" aria-label="X (Twitter)">
+                <img src="/x2.svg" className="h-4.5 w-4.5 object-contain" alt="" />
+              </a>
+              <a href="https://linkedin.com/company/wonderscore" target="_blank" rel="noopener noreferrer" className="opacity-75 hover:opacity-100 transition-opacity p-1 flex items-center justify-center" aria-label="LinkedIn">
+                <img src="/linkedin.svg" className="h-4.5 w-4.5 object-contain" alt="" />
+              </a>
+              <a href="https://facebook.com/wonderscore" target="_blank" rel="noopener noreferrer" className="opacity-75 hover:opacity-100 transition-opacity p-1 flex items-center justify-center" aria-label="Facebook">
+                <img src="/fb.svg" className="h-4.5 w-4.5 object-contain" alt="" />
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </footer>
