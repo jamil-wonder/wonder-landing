@@ -1482,60 +1482,63 @@ function SignupOnboarding() {
                   </div>
 
                   {/* Solar System Widget */}
-                  <div className="relative w-64 h-64 flex items-center justify-center">
-                    {/* Outer Orbit */}
-                    <div className="absolute w-60 h-60 rounded-full border border-dashed border-slate-300 flex items-center justify-center animate-orbit-outer z-20">
-                      {competitors[0] && (
-                        <div className="absolute -top-5 w-max bg-slate-900 text-white text-xs px-3 py-1.5 rounded-full font-semibold border border-slate-700 flex items-center gap-2 animate-orbit-outer-rev z-30 shadow-md">
+                  <div className="relative w-80 h-80 flex items-center justify-center">
+                    {/* 6 dashed orbit rings — first 3 empty, outer 3 carry pills */}
+                    {[30, 80, 130, 180, 230, 278].map((size, i) => (
+                      <div
+                        key={i}
+                        className="absolute rounded-full border border-dashed border-slate-200"
+                        style={{ width: size, height: size }}
+                      />
+                    ))}
+
+                    {/* Pill 1 — outer orbit, starts at top */}
+                    {competitors[0] && (
+                      <div className="orbit-pill-1 z-20">
+                        <div className="bg-slate-900 text-white text-xs px-3 py-1.5 rounded-full font-semibold border border-slate-700 flex items-center gap-2 shadow-md whitespace-nowrap" style={{ transform: "translate(-50%, -50%)" }}>
                           <img
                             src={`https://www.google.com/s2/favicons?sz=32&domain=${competitors[0]}`}
                             className="h-3.5 w-3.5 rounded-sm object-contain shrink-0 bg-white"
                             alt=""
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = "none";
-                            }}
+                            onError={(e) => { (e.target as HTMLElement).style.display = "none"; }}
                           />
                           <span>{competitors[0]}</span>
                         </div>
-                      )}
-                    </div>
+                      </div>
+                    )}
 
-                    {/* Middle Orbit */}
-                    <div className="absolute w-44 h-44 rounded-full border border-dashed border-slate-300 flex items-center justify-center animate-orbit-middle z-10">
-                      {competitors[1] && (
-                        <div className="absolute -top-5 w-max bg-slate-900 text-white text-xs px-3 py-1.5 rounded-full font-semibold border border-slate-700 flex items-center gap-2 animate-orbit-middle-rev z-30 shadow-md">
+                    {/* Pill 2 — middle orbit, starts at bottom */}
+                    {competitors[1] && (
+                      <div className="orbit-pill-2 z-20">
+                        <div className="bg-slate-900 text-white text-xs px-3 py-1.5 rounded-full font-semibold border border-slate-700 flex items-center gap-2 shadow-md whitespace-nowrap" style={{ transform: "translate(-50%, -50%)" }}>
                           <img
                             src={`https://www.google.com/s2/favicons?sz=32&domain=${competitors[1]}`}
                             className="h-3.5 w-3.5 rounded-sm object-contain shrink-0 bg-white"
                             alt=""
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = "none";
-                            }}
+                            onError={(e) => { (e.target as HTMLElement).style.display = "none"; }}
                           />
                           <span>{competitors[1]}</span>
                         </div>
-                      )}
-                    </div>
+                      </div>
+                    )}
 
-                    {/* Inner Orbit (if 3+ competitors) */}
-                    <div className="absolute w-28 h-28 rounded-full border border-dashed border-slate-300 flex items-center justify-center animate-orbit-inner z-0">
-                      {competitors[2] && (
-                        <div className="absolute -top-5 w-max bg-slate-900 text-white text-xs px-3 py-1.5 rounded-full font-semibold border border-slate-700 flex items-center gap-2 animate-orbit-inner-rev z-30 shadow-md">
+                    {/* Pill 3 — inner orbit, starts at left */}
+                    {competitors[2] && (
+                      <div className="orbit-pill-3 z-20">
+                        <div className="bg-slate-900 text-white text-xs px-3 py-1.5 rounded-full font-semibold border border-slate-700 flex items-center gap-2 shadow-md whitespace-nowrap" style={{ transform: "translate(-50%, -50%)" }}>
                           <img
                             src={`https://www.google.com/s2/favicons?sz=32&domain=${competitors[2]}`}
                             className="h-3.5 w-3.5 rounded-sm object-contain shrink-0 bg-white"
                             alt=""
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = "none";
-                            }}
+                            onError={(e) => { (e.target as HTMLElement).style.display = "none"; }}
                           />
                           <span>{competitors[2]}</span>
                         </div>
-                      )}
-                    </div>
+                      </div>
+                    )}
 
                     {/* Sun (Main Business) */}
-                    <div className="relative z-10 h-16 w-16 rounded-full bg-white border border-orange-100 flex items-center justify-center overflow-hidden p-1 shadow-[0_0_20px_rgba(249,115,22,0.22)] select-none">
+                    <div className="relative z-50 h-16 w-16 rounded-full bg-white border border-orange-100 flex items-center justify-center overflow-hidden p-1 shadow-[0_0_20px_rgba(249,115,22,0.22)] select-none">
                       {logoSrc && !logoError ? (
                         <img
                           src={logoSrc}

@@ -205,8 +205,14 @@
 .animate-orbit-outer {
   animation: orbit 12s linear infinite;
 }
+.animate-orbit-outer-counter {
+  animation: orbit-reverse 12s linear infinite;
+}
 .animate-orbit-outer-rev {
   animation: orbit-reverse 12s linear infinite;
+  transform-origin: center;
+  transform-box: border-box;
+  white-space: nowrap;
 }
 
 .animate-orbit-middle {
@@ -214,6 +220,9 @@
 }
 .animate-orbit-middle-rev {
   animation: orbit 8s linear infinite;
+  transform-origin: center;
+  transform-box: border-box;
+  white-space: nowrap;
 }
 
 .animate-orbit-inner {
@@ -221,4 +230,47 @@
 }
 .animate-orbit-inner-rev {
   animation: orbit-reverse 5s linear infinite;
+  transform-origin: center;
+  transform-box: border-box;
+  white-space: nowrap;
 }
+
+/* ── Signup competitor orbit: single-element technique ─────────────────────
+   Each pill anchors at the container centre (left:50% top:50%, origin:0 0).
+   The single transform chain  rotate(A) translateX(R) rotate(-A)
+   keeps the pill text permanently upright with zero sync risk.
+   ────────────────────────────────────────────────────────────────────────── */
+@keyframes orbit-pill-1 {
+  from { transform: rotate(-90deg) translateX(139px) rotate(90deg);  }
+  to   { transform: rotate(270deg) translateX(139px) rotate(-270deg); }
+}
+@keyframes orbit-pill-2 {
+  from { transform: rotate(90deg)   translateX(115px) rotate(-90deg);   }
+  to   { transform: rotate(-270deg) translateX(115px) rotate(270deg);  }
+}
+@keyframes orbit-pill-3 {
+  from { transform: rotate(180deg) translateX(90px) rotate(-180deg); }
+  to   { transform: rotate(540deg) translateX(90px) rotate(-540deg); }
+}
+.orbit-pill-1 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  animation: orbit-pill-1 30s linear infinite;
+}
+.orbit-pill-2 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  animation: orbit-pill-2 24s linear infinite;
+}
+.orbit-pill-3 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  animation: orbit-pill-3 18s linear infinite;
+}
+
