@@ -101,7 +101,7 @@ export const testimonials = [
   { name: "Alex R.", role: "Founder, Rethink Travel", quote: "Really like the interface — the initial setup was incredibly easy and the results showed up in weeks." },
   { name: "Marisol P.", role: "Owner, Gelato Bar", quote: "A friend told me people were using AI to find spots. Within weeks we started getting new customers who said they found us on Perplexity." },
   { name: "Elliot G.", role: "Co-founder, SaaSbench", quote: "Full SEO and GEO scans, an auto-blog feature, and a helpful community assistant. Already a big ROI." },
-  { name: "Quentin B.", role: "Shopify owner", quote: "I run a Shopify store doing about $1.2M/year. Within 60 days Perplexity was recommending our products over competitors with 10× our budget." },
+  { name: "Quentin B.", role: "Shopify owner", quote: "I run a Shopify store doing about £1.2M/year. Within 60 days Perplexity was recommending our products over competitors with 10× our budget." },
   { name: "Gus L.", role: "Owner, Château Sénéjac", quote: "We're a small boutique hotel competing with Booking and big chains. Two months in, guests started telling us they found us through ChatGPT." },
   { name: "Zeynep K.", role: "Owner, Panini & Fromage", quote: "We started with almost no online presence. Now when people ask ChatGPT for the best sandwich shop in town, we actually show up." },
   { name: "Noor A.", role: "Head of Growth, Upflex", quote: "Organic reach jumped from 82K to 230K in three months and it kept climbing. Real time saver." },

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { SiteLayout } from "@/components/site/Layout";
 import {
@@ -31,34 +31,76 @@ import { AnimatedBeam } from "@/components/ui/animated-beam";
 
 export const Route = createFileRoute("/")({ component: Home });
 
+interface FadeInProps {
+  children: React.ReactNode;
+  delay?: number;
+  y?: number;
+  duration?: number;
+  className?: string;
+}
+
+function FadeIn({ children, delay = 0, y = 20, duration = 0.5, className }: FadeInProps) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration, delay, ease: [0.21, 0.47, 0.32, 0.98] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 function Home() {
   return (
     <SiteLayout>
       <Hero />
-      <TrustDots />
-      <DashboardShowcase />
-      <MoonrankEffect />
-      <TestimonialsMarquee />
+      <FadeIn>
+        <TrustDots />
+      </FadeIn>
+      <FadeIn>
+        <DashboardShowcase />
+      </FadeIn>
+      <FadeIn>
+        <MoonrankEffect />
+      </FadeIn>
+      <FadeIn>
+        <TestimonialsMarquee />
+      </FadeIn>
       <div className="bg-white">
-        <Shift />
+        <FadeIn>
+          <Shift />
+        </FadeIn>
       </div>
-      <Agents />
+      <FadeIn>
+        <Agents />
+      </FadeIn>
+      <FadeIn>
+        <HowItWorks />
+      </FadeIn>
       <div className="bg-white">
-        <Integrations />
+        <FadeIn>
+          <ReplaceStack />
+        </FadeIn>
       </div>
-      <HowItWorks />
-      <div className="bg-white">
-        <ReplaceStack />
-      </div>
-      <PricingTeaser />
-      <FinalCta />
-      <FAQ />
+      <FadeIn>
+        <PricingTeaser />
+      </FadeIn>
+      <FadeIn>
+        <FinalCta />
+      </FadeIn>
+      <FadeIn>
+        <FAQ />
+      </FadeIn>
     </SiteLayout>
   );
 }
 
 /* ------- Hero ------- */
 function Hero() {
+  const navigate = useNavigate();
   const [url, setUrl] = useState("");
   const [placeholder, setPlaceholder] = useState("yourwebsite.com");
 
@@ -119,10 +161,20 @@ function Hero() {
         }}
       />
       <Container className="relative pt-24 pb-16 md:pt-18 md:pb-28 text-center">
-        <MarkerFrame className="mx-auto inline-block px-6 py-2">
-          <Eyebrow>Wonderscore — Your AI CMO</Eyebrow>
-        </MarkerFrame>
-        <h1
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+        >
+          <MarkerFrame className="mx-auto inline-block px-6 py-2">
+            <Eyebrow>Wonderscore — Your AI CMO</Eyebrow>
+          </MarkerFrame>
+        </motion.div>
+
+        <motion.h1
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
           className="mt-4 mx-auto max-w-4xl font-heading font-semibold"
           style={{
             fontSize: "clamp(42px,7.4vw,92px)",
@@ -135,34 +187,63 @@ function Hero() {
           <em className="not-italic text-[var(--m-accent)]" style={{ fontStyle: "italic" }}>
             business?
           </em>
-        </h1>
-        <p className="mt-6 mx-auto max-w-2xl text-md text-[var(--m-ink-muted)]">
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
+          className="mt-6 mx-auto max-w-2xl text-md text-[var(--m-ink-muted)]"
+        >
           Enter your website. Wonderscore learns your business and runs six agents to grow your
           organic traffic automatically — across Google, ChatGPT, Perplexity, and Claude.
-        </p>
-        <MarkerFrame className="mx-auto mt-8 max-w-xl p-3">
-          <form
-            className="flex items-center gap-2 rounded-full bg-white shadow-xl ring-1 ring-[var(--m-border)] p-1.5"
-            onSubmit={(e) => e.preventDefault()}
-          >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--m-bg-2)] border border-[var(--m-border)] text-[var(--m-ink-muted)] ml-1">
-              <Globe className="h-4 w-4" />
-            </div>
-            <input
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder={placeholder}
-              className="flex-1 bg-transparent px-2 py-2 text-[15px] outline-none"
-            />
-            <button type="submit" className="btn-primary shadow-sm inline-flex items-center gap-1">
-              Launch my agent for free <ArrowRight />
-            </button>
-          </form>
-        </MarkerFrame>
-        <p className="mt-3 text-xs font-mono uppercase tracking-widest text-[var(--m-ink-muted)]">
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
+        >
+          <MarkerFrame className="mx-auto mt-8 max-w-xl p-3">
+            <form
+              className="flex items-center gap-2 rounded-full bg-white shadow-xl ring-1 ring-[var(--m-border)] p-1.5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const targetUrl = url.trim() || placeholder;
+                navigate({ to: "/signup", search: { url: targetUrl } });
+              }}
+            >
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--m-bg-2)] border border-[var(--m-border)] text-[var(--m-ink-muted)] ml-1">
+                <Globe className="h-4 w-4" />
+              </div>
+              <input
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder={placeholder}
+                className="flex-1 bg-transparent px-2 py-2 text-[15px] outline-none"
+              />
+              <button type="submit" className="btn-primary shadow-sm inline-flex items-center gap-1">
+                Launch my agent for free <ArrowRight />
+              </button>
+            </form>
+          </MarkerFrame>
+        </motion.div>
+
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4, ease: "easeOut" }}
+          className="mt-3 text-xs font-mono uppercase tracking-widest text-[var(--m-ink-muted)]"
+        >
           7-day free trial
-        </p>
-        <div className="mt-8 flex items-center justify-center gap-3">
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.5, ease: "easeOut" }}
+          className="mt-8 flex items-center justify-center gap-3"
+        >
           <div className="flex -space-x-2">
             {[0, 1, 2].map((i) => (
               <span
@@ -174,7 +255,7 @@ function Hero() {
           <p className="text-sm text-[var(--m-ink-muted)]">
             Trusted by 220+ small marketing teams and B2B founders
           </p>
-        </div>
+        </motion.div>
       </Container>
       <div
         aria-hidden
@@ -871,7 +952,10 @@ function AgentCard({ agent, idx, progress, range, targetScale }: AgentCardProps)
             </h3>
             <p className="mt-3 max-w-md text-[var(--m-ink-muted)]">{agent.body}</p>
           </div>
-          <div>
+          <div
+            className="p-6 flex items-center justify-center border border-slate-200 rounded-2xl bg-cover bg-center"
+            style={{ backgroundImage: "linear-gradient(to bottom, rgba(241, 245, 249, 0.9), rgba(32, 32, 32, 0.5)), url('/bg.jpg')" }}
+          >
             <AgentMock kind={agent.kicker} />
           </div>
         </div>
@@ -909,14 +993,20 @@ function AgentCard({ agent, idx, progress, range, targetScale }: AgentCardProps)
               </div>
               
               {/* UI Mock Side (Darker BG) */}
-              <div className="p-8 md:p-12 flex items-center justify-center bg-slate-100/80 border-t md:border-t-0 md:border-l border-slate-200">
+              <div
+                className="p-8 md:p-12 flex items-center justify-center border-t md:border-t-0 md:border-l border-slate-200 bg-cover bg-center"
+                style={{ backgroundImage: "linear-gradient(to bottom, rgba(241, 245, 249, 0.9), rgba(32, 32, 32, 0.5)), url('/bg.jpg')" }}
+              >
                 <AgentMock kind={agent.kicker} />
               </div>
             </>
           ) : (
             <>
               {/* UI Mock Side (Darker BG) */}
-              <div className="p-8 md:p-12 flex items-center justify-center bg-slate-100/80 border-b md:border-b-0 md:border-r border-slate-200 md:order-1">
+              <div
+                className="p-8 md:p-12 flex items-center justify-center border-b md:border-b-0 md:border-r border-slate-200 md:order-1 bg-cover bg-center"
+                style={{ backgroundImage: "linear-gradient(to bottom, rgba(241, 245, 249, 0.9), rgba(32, 32, 32, 0.5)), url('/bg.jpg')" }}
+              >
                 <AgentMock kind={agent.kicker} />
               </div>
 
@@ -1036,7 +1126,7 @@ function ProgressBarItem({ name, value, index }: ProgressBarItemProps) {
       width: `${value}%`,
       transition: {
         duration: 0.8,
-        ease: "easeOut",
+        ease: "easeOut" as const,
       },
     },
   };
@@ -1707,13 +1797,13 @@ function PricingTeaser() {
       <MarkerFrame className="mx-auto mt-8 max-w-lg p-8 md:p-10 rounded-3xl bg-white ring-1 ring-[var(--m-accent)]">
         <div className="text-sm eyebrow">Growth</div>
         <div className="mt-3 flex items-baseline gap-1">
-          <span className="font-heading text-6xl font-semibold">${price}</span>
+          <span className="font-heading text-6xl font-semibold">£{price}</span>
           <span className="text-[var(--m-ink-muted)]">/ month</span>
         </div>
         {annual && (
           <div className="mt-2 flex flex-col gap-0.5 text-xs text-[var(--m-ink-muted)]">
-            <div>Billed as $948 once a year</div>
-            <div className="text-[var(--m-accent-2)] font-semibold">Save $240 a year</div>
+            <div>Billed as £948 once a year</div>
+            <div className="text-[var(--m-accent-2)] font-semibold">Save £240 a year</div>
           </div>
         )}
         <p className="mt-3 text-sm text-[var(--m-ink-muted)]">
@@ -1751,6 +1841,7 @@ function PricingTeaser() {
 
 /* ------- Final CTA ------- */
 function FinalCta() {
+  const navigate = useNavigate();
   const [url, setUrl] = useState("");
   const [placeholder, setPlaceholder] = useState("yourwebsite.com");
 
@@ -2010,7 +2101,11 @@ function FinalCta() {
         <div className="mx-auto mt-8 max-w-xl">
           <form
             className="flex items-center gap-2 rounded-full bg-white shadow-xl ring-1 ring-[var(--m-border)] p-1.5"
-            onSubmit={(e) => e.preventDefault()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const targetUrl = url.trim() || placeholder;
+              navigate({ to: "/signup", search: { url: targetUrl } });
+            }}
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--m-bg-2)] border border-[var(--m-border)] text-[var(--m-ink-muted)] ml-1">
               <Globe className="h-4 w-4" />

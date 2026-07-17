@@ -200,3 +200,25 @@
 .animate-dash-flow {
   animation: dash-flow 1.5s linear infinite;
 }
+
+/* Custom Orbit Speeds and Counter-Rotations */
+.animate-orbit-outer {
+  animation: orbit 12s linear infinite;
+}
+.animate-orbit-outer-rev {
+  animation: orbit-reverse 12s linear infinite;
+}
+
+.animate-orbit-middle {
+  animation: orbit-reverse 8s linear infinite;
+}
+.animate-orbit-middle-rev {
+  animation: orbit 8s linear infinite;
+}
+
+.animate-orbit-inner {
+  animation: orbit 5s linear infinite;
+}
+.animate-orbit-inner-rev {
+  animation: orbit-reverse 5s linear infinite;
+}

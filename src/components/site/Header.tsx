@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { brand, nav } from "@/data/site";
 import { RocketMark } from "./primitives";
 import { ChevronDown, Briefcase, Users, FileText, Zap } from "lucide-react";
@@ -27,18 +28,23 @@ export function AnnouncementBar() {
   const [open, setOpen] = useState(true);
   if (!open) return null;
   return (
-    <div className="bg-[#0e0d0b] text-[#f5efe6] text-sm">
+    <motion.div
+      initial={{ y: -40, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.45, ease: "easeOut" }}
+      className="bg-[#0e0d0b] text-[#f5efe6] text-sm"
+    >
       <div className="container-page flex items-center justify-between gap-4 py-2.5">
         <div className="flex items-center gap-3 mx-auto">
           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--m-accent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-white">
-            New
+            Offer
           </span>
           <span className="hidden sm:inline">
-            Wonderscore MCP is live on Claude — plug your live SEO data into any AI.
+            Special Launch Offer: 7-Day Free Trial & 50% off on our full version coming soon! 🎉
           </span>
-          <span className="sm:hidden">MCP is live on Claude.</span>
-          <Link to="/blog" className="text-[var(--m-accent)] hover:underline">
-            See how it works →
+          <span className="sm:hidden">7-Day Free Trial & 50% off coming soon! 🎉</span>
+          <Link to="/pricing" className="text-[var(--m-accent)] hover:underline">
+            Join Wishlist →
           </Link>
         </div>
         <button
@@ -49,14 +55,19 @@ export function AnnouncementBar() {
           ×
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--m-border)] bg-[var(--m-bg)]/85 backdrop-blur">
+    <motion.header
+      initial={{ y: -15, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.45, ease: "easeOut" }}
+      className="sticky top-0 z-50 border-b border-[var(--m-border)] bg-[var(--m-bg)]/85 backdrop-blur"
+    >
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2">
           <RocketMark />
@@ -116,10 +127,10 @@ export function Header() {
             <span>English</span>
             <ChevronDown className="h-3.5 w-3.5 opacity-60 transition-transform group-hover/lang:rotate-180" />
           </div>
-          <Link to="/pricing" className="hidden md:inline text-sm">
+          <Link to="/login" className="hidden md:inline text-sm">
             Log in
           </Link>
-          <Link to="/pricing" className="btn-primary">
+          <Link to="/signup" className="btn-primary">
             Start for free
           </Link>
           <button
@@ -156,6 +167,6 @@ export function Header() {
           </div>
         </div>
       )}
-    </header>
+    </motion.header>
   );
 }
