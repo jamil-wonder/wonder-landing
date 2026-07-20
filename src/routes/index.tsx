@@ -26,7 +26,7 @@ import {
   ArrowRight as LucideArrowRight,
 } from "lucide-react";
 import { Safari } from "@/components/ui/safari";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { AnimatedBeam } from "@/components/ui/animated-beam";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -71,9 +71,7 @@ function Home() {
           <Shift />
         </FadeIn>
       </div>
-      <FadeIn>
-        <Agents />
-      </FadeIn>
+      <Agents />
       <FadeIn>
         <HowItWorks />
       </FadeIn>
@@ -915,135 +913,76 @@ function Shift() {
 interface AgentCardProps {
   agent: any;
   idx: number;
-  progress: any;
-  range: [number, number];
-  targetScale: number;
 }
 
-function AgentCard({ agent, idx, progress, range, targetScale }: AgentCardProps) {
-  const scale = useTransform(progress, range, [1, targetScale]);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)");
-    setIsMobile(media.matches);
-    const listener = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    media.addEventListener("change", listener);
-    return () => media.removeEventListener("change", listener);
-  }, []);
-
-  if (isMobile) {
-    return (
-      <MarkerFrame
-        key={agent.n}
-        className="rounded-3xl bg-white border border-[var(--m-border)] p-8 text-left"
-      >
-        <div className="grid gap-10 md:grid-cols-2 items-center">
-          <div>
-            <div className="flex items-center gap-3 text-sm">
-              <span className="font-mono text-[var(--m-ink-muted)]">{agent.n} / 06</span>
-              <span className="rounded-full bg-[color-mix(in_oklab,var(--m-accent)_15%,white)] px-3 py-1 text-xs font-medium text-[var(--m-accent-2)]">
-                {agent.kicker}
-              </span>
-            </div>
-            <h3
-              className="mt-5 font-heading font-semibold text-[var(--m-ink)]"
-              style={{ fontSize: "clamp(24px,2.6vw,36px)", lineHeight: 1.14 }}
-            >
-              {agent.title}
-            </h3>
-            <p className="mt-3 max-w-md text-[var(--m-ink-muted)]">{agent.body}</p>
+function AgentContent({ agent, idx }: { agent: any; idx: number }) {
+  return (
+    <div className="grid h-full md:grid-cols-2">
+      {idx % 2 === 0 ? (
+        <>
+          <div className="flex flex-col justify-center bg-white p-8 md:p-12">
+            <AgentCopy agent={agent} />
           </div>
           <div
-            className="p-6 flex items-center justify-center border border-slate-200 rounded-2xl bg-cover bg-center"
-            style={{ backgroundImage: "linear-gradient(to bottom, rgba(241, 245, 249, 0.9), rgba(32, 32, 32, 0.5)), url('/bg.jpg')" }}
+            className="flex items-center justify-center border-t border-slate-200 bg-cover bg-center p-8 md:border-l md:border-t-0 md:p-12"
+            style={{
+              backgroundImage:
+                "linear-gradient(to bottom, rgba(241, 245, 249, 0.9), rgba(32, 32, 32, 0.5)), url('/bg.jpg')",
+            }}
           >
             <AgentMock kind={agent.kicker} />
           </div>
-        </div>
-      </MarkerFrame>
-    );
-  }
+        </>
+      ) : (
+        <>
+          <div
+            className="flex items-center justify-center border-b border-slate-200 bg-cover bg-center p-8 md:order-1 md:border-b-0 md:border-r md:p-12"
+            style={{
+              backgroundImage:
+                "linear-gradient(to bottom, rgba(241, 245, 249, 0.9), rgba(32, 32, 32, 0.5)), url('/bg.jpg')",
+            }}
+          >
+            <AgentMock kind={agent.kicker} />
+          </div>
+          <div className="flex flex-col justify-center bg-white p-8 md:order-2 md:p-12">
+            <AgentCopy agent={agent} />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
+function AgentCopy({ agent }: { agent: any }) {
   return (
-    <div className="h-[60vh] md:h-[68vh] flex items-center justify-center sticky top-[80px]">
-      <motion.div
-        style={{
-          scale,
-          boxShadow: "0 -8px 30px -4px rgba(0,0,0,0.04)",
-        }}
-        className="w-full rounded-3xl bg-white border border-[var(--m-border)] overflow-hidden origin-top text-left"
+    <>
+      <div className="flex items-center gap-3 text-sm">
+        <span className="font-mono text-[var(--m-ink-muted)]">{agent.n} / 06</span>
+        <span className="rounded-full bg-[color-mix(in_oklab,var(--m-accent)_15%,white)] px-3 py-1 text-xs font-medium text-[var(--m-accent-2)]">
+          {agent.kicker}
+        </span>
+      </div>
+      <h3
+        className="mt-5 font-heading font-semibold text-[var(--m-ink)]"
+        style={{ fontSize: "clamp(24px,2.6vw,36px)", lineHeight: 1.14 }}
       >
-        <div className="grid md:grid-cols-2">
-          {idx % 2 === 0 ? (
-            <>
-              {/* Text Side (Lighter BG) */}
-              <div className="p-8 md:p-12 flex flex-col justify-center bg-white">
-                <div className="flex items-center gap-3 text-sm">
-                  <span className="font-mono text-[var(--m-ink-muted)]">{agent.n} / 06</span>
-                  <span className="rounded-full bg-[color-mix(in_oklab,var(--m-accent)_15%,white)] px-3 py-1 text-xs font-medium text-[var(--m-accent-2)]">
-                    {agent.kicker}
-                  </span>
-                </div>
-                <h3
-                  className="mt-5 font-heading font-semibold text-[var(--m-ink)]"
-                  style={{ fontSize: "clamp(24px,2.6vw,36px)", lineHeight: 1.14 }}
-                >
-                  {agent.title}
-                </h3>
-                <p className="mt-3 max-w-md text-[var(--m-ink-muted)]">{agent.body}</p>
-              </div>
-              
-              {/* UI Mock Side (Darker BG) */}
-              <div
-                className="p-8 md:p-12 flex items-center justify-center border-t md:border-t-0 md:border-l border-slate-200 bg-cover bg-center"
-                style={{ backgroundImage: "linear-gradient(to bottom, rgba(241, 245, 249, 0.9), rgba(32, 32, 32, 0.5)), url('/bg.jpg')" }}
-              >
-                <AgentMock kind={agent.kicker} />
-              </div>
-            </>
-          ) : (
-            <>
-              {/* UI Mock Side (Darker BG) */}
-              <div
-                className="p-8 md:p-12 flex items-center justify-center border-b md:border-b-0 md:border-r border-slate-200 md:order-1 bg-cover bg-center"
-                style={{ backgroundImage: "linear-gradient(to bottom, rgba(241, 245, 249, 0.9), rgba(32, 32, 32, 0.5)), url('/bg.jpg')" }}
-              >
-                <AgentMock kind={agent.kicker} />
-              </div>
+        {agent.title}
+      </h3>
+      <p className="mt-3 max-w-md text-[var(--m-ink-muted)]">{agent.body}</p>
+    </>
+  );
+}
 
-              {/* Text Side (Lighter BG) */}
-              <div className="p-8 md:p-12 flex flex-col justify-center bg-white md:order-2">
-                <div className="flex items-center gap-3 text-sm">
-                  <span className="font-mono text-[var(--m-ink-muted)]">{agent.n} / 06</span>
-                  <span className="rounded-full bg-[color-mix(in_oklab,var(--m-accent)_15%,white)] px-3 py-1 text-xs font-medium text-[var(--m-accent-2)]">
-                    {agent.kicker}
-                  </span>
-                </div>
-                <h3
-                  className="mt-5 font-heading font-semibold text-[var(--m-ink)]"
-                  style={{ fontSize: "clamp(24px,2.6vw,36px)", lineHeight: 1.14 }}
-                >
-                  {agent.title}
-                </h3>
-                <p className="mt-3 max-w-md text-[var(--m-ink-muted)]">{agent.body}</p>
-              </div>
-            </>
-          )}
-        </div>
-      </motion.div>
+function AgentCard({ agent, idx }: AgentCardProps) {
+  return (
+    <div className="overflow-hidden rounded-3xl border border-[var(--m-border)] bg-white text-left shadow-[0_18px_45px_-32px_rgba(15,23,42,0.35)]">
+      <AgentContent agent={agent} idx={idx} />
     </div>
   );
 }
 
 /* ------- Agents ------- */
 function Agents() {
-  const container = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: container,
-    offset: ["start start", "end end"],
-  });
-
   return (
     <Section id="features">
       <div className="text-center max-w-3xl mx-auto">
@@ -1058,20 +997,10 @@ function Agents() {
           Each agent handles a job you'd normally hire for. Together they run your whole funnel.
         </p>
       </div>
-      <div ref={container} className="relative mt-12 space-y-6 md:space-y-0">
-        {agents.map((a, idx) => {
-          const targetScale = 1 - (agents.length - idx) * 0.035;
-          return (
-            <AgentCard
-              key={a.n}
-              agent={a}
-              idx={idx}
-              progress={scrollYProgress}
-              range={[idx * 0.15, 1]}
-              targetScale={targetScale}
-            />
-          );
-        })}
+      <div className="mt-10 grid gap-6 md:mt-12 md:gap-8">
+        {agents.map((a, idx) => (
+          <AgentCard key={a.n} agent={a} idx={idx} />
+        ))}
       </div>
     </Section>
   );
