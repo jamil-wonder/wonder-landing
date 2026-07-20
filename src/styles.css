@@ -82,6 +82,7 @@
 @layer base {
   * {
     border-color: var(--color-border);
+    min-width: 0;
   }
   html {
     background-color: var(--m-bg);
@@ -89,10 +90,18 @@
     font-family: var(--font-body);
     letter-spacing: -0.015em;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
   body {
     background-color: var(--m-bg);
     color: var(--m-ink);
+    overflow-x: hidden;
+  }
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
@@ -105,8 +114,9 @@
   max-width: 1200px;
   margin-inline: auto;
   padding-inline: 24px;
+  width: 100%;
   @media (max-width: 640px) {
-    padding-inline: 20px;
+    padding-inline: 16px;
   }
 }
 
@@ -124,6 +134,7 @@
 @utility btn-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 12px 20px;
   border-radius: 999px;
@@ -132,7 +143,13 @@
   font-weight: 500;
   font-size: 15px;
   transition: background 150ms ease;
+  line-height: 1.15;
+  text-align: center;
   &:hover { background: var(--m-accent-2); }
+  @media (max-width: 640px) {
+    padding: 11px 16px;
+    font-size: 14px;
+  }
 }
 
 @utility btn-ghost {

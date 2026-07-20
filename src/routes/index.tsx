@@ -58,9 +58,6 @@ function Home() {
     <SiteLayout>
       <Hero />
       <FadeIn>
-        <TrustDots />
-      </FadeIn>
-      <FadeIn>
         <DashboardShowcase />
       </FadeIn>
       <FadeIn>
@@ -160,13 +157,13 @@ function Hero() {
           maskImage: "radial-gradient(ellipse at center, black 40%, transparent 75%)",
         }}
       />
-      <Container className="relative pt-24 pb-16 md:pt-18 md:pb-28 text-center">
+      <Container className="relative pt-14 pb-12 text-center sm:pt-18 sm:pb-16 md:pt-18 md:pb-28">
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          <MarkerFrame className="mx-auto inline-block px-6 py-2">
+          <MarkerFrame className="mx-auto inline-block max-w-full px-4 py-2 sm:px-6">
             <Eyebrow>Wonderscore — Your AI CMO</Eyebrow>
           </MarkerFrame>
         </motion.div>
@@ -175,11 +172,10 @@ function Hero() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
-          className="mt-4 mx-auto max-w-4xl font-heading font-semibold"
+          className="mx-auto mt-4 max-w-4xl font-heading font-semibold"
           style={{
-            fontSize: "clamp(42px,7.4vw,92px)",
-            lineHeight: 1,
-            letterSpacing: "-0.02em",
+            fontSize: "clamp(38px,9vw,92px)",
+            lineHeight: 1.02,
             textWrap: "balance" as any,
           }}
         >
@@ -193,7 +189,7 @@ function Hero() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
-          className="mt-6 mx-auto max-w-2xl text-md text-[var(--m-ink-muted)]"
+          className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-[var(--m-ink-muted)] sm:mt-6 sm:text-base"
         >
           Enter your website. Wonderscore learns your business and runs six agents to grow your
           organic traffic automatically — across Google, ChatGPT, Perplexity, and Claude.
@@ -204,25 +200,25 @@ function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
         >
-          <MarkerFrame className="mx-auto mt-8 max-w-xl p-3">
+          <MarkerFrame className="mx-auto mt-7 max-w-xl p-2 sm:mt-8 sm:p-3">
             <form
-              className="flex items-center gap-2 rounded-full bg-white shadow-xl ring-1 ring-[var(--m-border)] p-1.5"
+              className="flex flex-col gap-2 rounded-3xl bg-white p-2 shadow-xl ring-1 ring-[var(--m-border)] sm:flex-row sm:items-center sm:rounded-full sm:p-1.5"
               onSubmit={(e) => {
                 e.preventDefault();
                 const targetUrl = url.trim() || placeholder;
                 navigate({ to: "/signup", search: { url: targetUrl } });
               }}
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--m-bg-2)] border border-[var(--m-border)] text-[var(--m-ink-muted)] ml-1">
+              <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--m-border)] bg-[var(--m-bg-2)] text-[var(--m-ink-muted)] sm:ml-1 sm:flex">
                 <Globe className="h-4 w-4" />
               </div>
               <input
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder={placeholder}
-                className="flex-1 bg-transparent px-2 py-2 text-[15px] outline-none"
+                className="min-h-11 w-full flex-1 rounded-full bg-[var(--m-bg-2)] px-4 py-2 text-center text-[15px] outline-none sm:min-h-0 sm:bg-transparent sm:px-2 sm:text-left"
               />
-              <button type="submit" className="btn-primary shadow-sm inline-flex items-center gap-1">
+              <button type="submit" className="btn-primary w-full gap-1 shadow-sm sm:w-auto">
                 Launch my agent for free <ArrowRight />
               </button>
             </form>
@@ -242,7 +238,7 @@ function Hero() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.5, ease: "easeOut" }}
-          className="mt-8 flex items-center justify-center gap-3"
+          className="mx-auto mt-7 flex max-w-sm flex-col items-center justify-center gap-3 sm:mt-8 sm:max-w-none sm:flex-row"
         >
           <div className="flex -space-x-2">
             {[0, 1, 2].map((i) => (
@@ -252,7 +248,7 @@ function Hero() {
               />
             ))}
           </div>
-          <p className="text-sm text-[var(--m-ink-muted)]">
+          <p className="text-center text-sm text-[var(--m-ink-muted)]">
             Trusted by 220+ small marketing teams and B2B founders
           </p>
         </motion.div>
@@ -266,22 +262,6 @@ function Hero() {
   );
 }
 
-/* ------- Trust ------- */
-function TrustDots() {
-  return (
-    <div className="border-y border-[var(--m-border)] bg-[var(--m-bg-2)]">
-      <div className="container-page overflow-hidden py-8">
-        <div className="flex animate-marquee gap-14 whitespace-nowrap opacity-70">
-          {[..."ABCDEFGHIJKLMN".split(""), ..."ABCDEFGHIJKLMN".split("")].map((c, i) => (
-            <span key={i} className="font-heading text-2xl tracking-tight text-[var(--m-ink)]/70">
-              Company{c}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* ------- Dashboard Showcase ------- */
 function DashboardShowcase() {
@@ -493,9 +473,30 @@ function MoonrankEffect() {
         <p className="mt-3 text-[var(--m-ink-muted)]">
           Wonderscore agents get your brand and make it rank.
         </p>
+        <div className="mx-auto mt-6 grid w-full max-w-sm grid-cols-3 gap-1 rounded-full border border-[var(--m-border)] bg-white p-1 sm:hidden">
+          {businessData.map((st, idx) => (
+            <button
+              key={st.slug}
+              onClick={() => setI(idx)}
+              className={`flex min-h-9 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-semibold transition-colors ${
+                idx === i
+                  ? "bg-[color-mix(in_oklab,var(--m-accent)_15%,white)] text-[var(--m-accent-2)]"
+                  : "text-[var(--m-ink-muted)]"
+              }`}
+            >
+              {st.favicon && (
+                <img src={st.favicon} alt="" className="h-3.5 w-3.5 shrink-0 rounded-sm object-contain" />
+              )}
+              <span className="truncate">
+                {st.slug === "the-ritz-london" ? "Ritz" : st.brand}
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="mt-6 hidden overflow-x-auto pb-2 sm:block">
         <div
           ref={containerRef}
-          className="relative mt-6 inline-flex items-center gap-1 rounded-full border border-[var(--m-border)] bg-white p-1"
+          className="relative inline-flex min-w-max items-center gap-1 rounded-full border border-[var(--m-border)] bg-white p-1"
         >
           <span
             className="absolute rounded-full bg-[color-mix(in_oklab,var(--m-accent)_15%,white)] transition-all duration-300 ease-out pointer-events-none"
@@ -533,6 +534,7 @@ function MoonrankEffect() {
           >
             ›
           </button>
+        </div>
         </div>
       </div>
 
@@ -615,7 +617,7 @@ function MoonrankEffect() {
               </div>
 
               {/* Stats Grid */}
-              <div className="grid grid-cols-4 gap-2 mt-6">
+              <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {[
                   { label: "TOTAL CLICKS", value: s.clicks },
                   { label: "TOTAL IMPRESSIONS", value: s.impressions },
@@ -629,7 +631,7 @@ function MoonrankEffect() {
                     <div className="text-[8px] font-mono text-[var(--m-ink-muted)] tracking-wider uppercase font-bold leading-normal">
                       {stat.label}
                     </div>
-                    <div className="mt-1 font-heading text-base font-bold text-[var(--m-ink)] leading-none">
+                    <div className="mt-1 font-heading text-sm font-bold leading-none text-[var(--m-ink)] sm:text-base">
                       {stat.value}
                     </div>
                   </div>
@@ -833,11 +835,11 @@ function TestimonialsMarquee() {
       </div>
       <div className="mt-12 space-y-6 overflow-hidden">
         {/* Row 1: Right-to-Left */}
-        <div className="flex w-max animate-marquee gap-5">
+        <div className="flex w-max animate-marquee gap-4 sm:gap-5">
           {row1.map((t, i) => (
             <figure
               key={i}
-              className="w-[380px] h-[200px] shrink-0 rounded-2xl border border-[var(--m-border)] bg-white p-6 flex flex-col justify-between"
+              className="flex h-[210px] w-[min(82vw,380px)] shrink-0 flex-col justify-between rounded-2xl border border-[var(--m-border)] bg-white p-5 sm:h-[200px] sm:p-6"
             >
               <blockquote className="text-[15px] leading-relaxed text-[var(--m-ink)]">
                 "{t.quote}"
@@ -854,11 +856,11 @@ function TestimonialsMarquee() {
         </div>
 
         {/* Row 2: Left-to-Right */}
-        <div className="flex w-max animate-marquee-reverse gap-5">
+        <div className="flex w-max animate-marquee-reverse gap-4 sm:gap-5">
           {row2.map((t, i) => (
             <figure
               key={i}
-              className="w-[380px] h-[200px] shrink-0 rounded-2xl border border-[var(--m-border)] bg-white p-6 flex flex-col justify-between"
+              className="flex h-[210px] w-[min(82vw,380px)] shrink-0 flex-col justify-between rounded-2xl border border-[var(--m-border)] bg-white p-5 sm:h-[200px] sm:p-6"
             >
               <blockquote className="text-[15px] leading-relaxed text-[var(--m-ink)]">
                 "{t.quote}"
@@ -893,11 +895,11 @@ function Shift() {
           <span className="text-[var(--m-accent)]">Wonderscore makes sure it's you.</span>
         </h2>
       </div>
-      <MarkerFrame className="mx-auto mt-14 max-w-5xl px-6 md:px-10 py-10">
+      <MarkerFrame className="mx-auto mt-10 max-w-5xl px-5 py-8 sm:mt-14 md:px-10 md:py-10">
         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4 text-center">
           {stats.map((s) => (
             <div key={s.label}>
-              <div className="font-heading text-5xl font-semibold">
+              <div className="font-heading text-4xl font-semibold sm:text-5xl">
                 {s.v.replace(/(%|\+|x)/g, "")}
                 <span className="text-[var(--m-accent)]">{s.v.match(/[%+x]/)?.[0] ?? ""}</span>
               </div>
@@ -1471,7 +1473,7 @@ function Integrations() {
 
   return (
     <Section>
-      <div className="text-center max-w-3xl mx-auto -mt-18">
+      <div className="mx-auto max-w-3xl text-center md:-mt-18">
         <Eyebrow>Integrations</Eyebrow>
         <h2
           className="mt-5 font-heading font-semibold"
@@ -1480,14 +1482,14 @@ function Integrations() {
           Works with the website <br /> you already have.
         </h2>
         <p className="mt-3 text-[var(--m-ink-muted)]">
-          Wonderscore connects natively to your CMS <br /> and publishes content for you. No manual
+          Wonderscore connects natively to your CMS <br className="hidden sm:block" /> and publishes content for you. No manual
           setup.
         </p>
       </div>
 
       <div
         ref={containerRef}
-        className="relative mx-auto mt-4 max-w-5xl flex flex-col items-center justify-between p-8 overflow-hidden h-[420px] md:h-[480px]"
+        className="relative mx-auto mt-4 flex h-[360px] max-w-5xl flex-col items-center justify-between overflow-hidden p-4 sm:h-[420px] sm:p-8 md:h-[480px]"
       >
         {/* Animated Beams */}
         {bottomItems.map((item, idx) => {
@@ -1521,7 +1523,7 @@ function Integrations() {
         </div>
 
         {/* Bottom: 8 Platforms in horizontal row */}
-        <div className="z-10 w-full flex justify-between gap-2 md:gap-4 px-4 overflow-x-auto pt-2 pb-4 mt-auto">
+        <div className="z-10 mt-auto flex w-full justify-start gap-4 overflow-x-auto px-1 pb-4 pt-2 sm:justify-between sm:gap-2 sm:px-4 md:gap-4">
           {bottomItems.map((item) => (
             <div key={item.name} className="flex flex-col items-center shrink-0">
               <div ref={item.ref}>
@@ -1568,7 +1570,7 @@ function HowItWorks() {
 
   return (
     <Section>
-      <div className="text-center max-w-3xl mx-auto -mt-18">
+      <div className="mx-auto max-w-3xl text-center md:-mt-18">
         <div className="inline-flex items-center gap-2">
           <Eyebrow>How it works</Eyebrow>
         </div>
@@ -1580,7 +1582,7 @@ function HowItWorks() {
         </h2>
       </div>
 
-      <MarkerFrame className="mx-auto mt-4 max-w-5xl px-6 md:px-10 py-8">
+      <MarkerFrame className="mx-auto mt-6 max-w-5xl px-5 py-7 md:mt-4 md:px-10 md:py-8">
         <div className="relative grid gap-10 md:grid-cols-3 md:gap-8">
           {/* Horizontal Connector Line for Desktop */}
           <div className="absolute left-[1%] right-[6%] top-4 h-[1px] bg-[var(--m-accent)]/30 -translate-y-1/2 hidden md:block z-0" />
@@ -1640,7 +1642,7 @@ function ReplaceStack() {
         </p>
       </div>
 
-      <div className="relative mx-auto mt-16 w-full max-w-[560px] aspect-square">
+      <div className="relative mx-auto mt-10 aspect-square w-full max-w-[360px] sm:mt-16 sm:max-w-[560px]">
         {/* Rotating Outer Ring & Connecting Lines */}
         <div className="absolute inset-0 w-full h-full animate-orbit">
           {/* SVG Connecting Lines & Rings */}
@@ -1680,10 +1682,10 @@ function ReplaceStack() {
                 }}
               >
                 {/* Rotating in reverse cancels out container spin, keeping text perfectly upright */}
-                <div className="animate-orbit-reverse flex items-center gap-2.5 rounded-full bg-white border border-[var(--m-border)] px-4 py-2 shadow-sm text-xs font-semibold whitespace-nowrap text-[var(--m-ink)]">
+                <div className="animate-orbit-reverse flex max-w-[155px] items-center gap-1.5 rounded-full border border-[var(--m-border)] bg-white px-2.5 py-1.5 text-[10px] font-semibold text-[var(--m-ink)] shadow-sm sm:max-w-none sm:gap-2.5 sm:px-4 sm:py-2 sm:text-xs">
                   <Icon className="h-4 w-4 text-[var(--m-accent)] shrink-0" />
-                  <span>{o.label}</span>
-                  <span className="text-[var(--m-ink-muted)] line-through font-mono">
+                  <span className="truncate">{o.label}</span>
+                  <span className="hidden font-mono text-[var(--m-ink-muted)] line-through sm:inline">
                     {o.price}
                   </span>
                 </div>
@@ -1693,7 +1695,7 @@ function ReplaceStack() {
         </div>
 
         {/* Center Sun Hub (Static) */}
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 text-center bg-white border border-[var(--m-border)] h-32 w-32 rounded-full flex flex-col items-center justify-center p-4 ring-8 ring-[var(--m-accent)]/5">
+        <div className="absolute left-1/2 top-1/2 z-20 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[var(--m-border)] bg-white p-3 text-center ring-8 ring-[var(--m-accent)]/5 sm:h-32 sm:w-32 sm:p-4">
           <img src="/logo.svg" alt="Wonderscore" className="h-8 w-8 object-contain" />
           <div className="mt-1 font-heading text-sm font-semibold text-[var(--m-ink)]">
             Wonderscore
@@ -1705,7 +1707,7 @@ function ReplaceStack() {
       </div>
 
       {/* Price comparison widget */}
-      <div className="mt-16 flex items-center justify-center gap-8 md:gap-16 text-center max-w-xl mx-auto pt-6">
+      <div className="mx-auto mt-10 flex max-w-xl flex-col items-center justify-center gap-5 pt-6 text-center sm:mt-16 sm:flex-row sm:gap-8 md:gap-16">
         {/* Left Side: What it would cost */}
         <div className="flex flex-col items-center">
           <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--m-ink-muted)]">
@@ -1741,7 +1743,7 @@ function PricingTeaser() {
   const price = annual ? 79 : 99;
   return (
     <Section>
-      <div className="text-center max-w-3xl mx-auto -mt-18">
+      <div className="mx-auto max-w-3xl text-center md:-mt-18">
         <Eyebrow>Pricing</Eyebrow>
         <h2
           className="mt-5 font-heading font-semibold"
@@ -1753,7 +1755,7 @@ function PricingTeaser() {
           Start free and upgrade when you're ready. No hidden fees, no surprises.
         </p>
       </div>
-      <div className="mt-8 flex items-center justify-center gap-3">
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         {/* Toggle Switch Container */}
         <div className="relative flex items-center justify-between w-[240px] h-11 bg-[#f0f7ff] border border-[oklch(0.91_0.01_250)] p-1 rounded-full select-none">
           {/* Sliding Pill Indicator - Brand Accent colored switch */}
@@ -1794,10 +1796,10 @@ function PricingTeaser() {
           Save 20%
         </span>
       </div>
-      <MarkerFrame className="mx-auto mt-8 max-w-lg p-8 md:p-10 rounded-3xl bg-white ring-1 ring-[var(--m-accent)]">
+      <MarkerFrame className="mx-auto mt-8 max-w-lg rounded-3xl bg-white p-6 ring-1 ring-[var(--m-accent)] sm:p-8 md:p-10">
         <div className="text-sm eyebrow">Growth</div>
         <div className="mt-3 flex items-baseline gap-1">
-          <span className="font-heading text-6xl font-semibold">£{price}</span>
+          <span className="font-heading text-5xl font-semibold sm:text-6xl">£{price}</span>
           <span className="text-[var(--m-ink-muted)]">/ month</span>
         </div>
         {annual && (
@@ -1902,7 +1904,7 @@ function FinalCta() {
       />
       {/* SVG 3D Wireframe Globe Background */}
       <div className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none select-none z-0">
-        <div className="relative mt-[220px] flex h-[520px] w-[520px] md:h-[650px] md:w-[650px] xl:h-[800px] xl:w-[800px] shrink-0 items-center justify-center opacity-85">
+        <div className="relative mt-[180px] flex h-[380px] w-[380px] shrink-0 items-center justify-center opacity-75 sm:mt-[220px] sm:h-[520px] sm:w-[520px] sm:opacity-85 md:h-[650px] md:w-[650px] xl:h-[800px] xl:w-[800px]">
           {/* Soft atmospheric glow */}
           <div className="absolute h-[66%] w-[66%] rounded-full bg-slate-400/10 blur-[80px]" />
 
@@ -2082,7 +2084,7 @@ function FinalCta() {
       {/* Blend overlay to solid white at the bottom of the banner */}
       <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent via-white/40 to-white z-0 pointer-events-none" />
 
-      <Container className="relative py-24 md:py-32 text-center z-10">
+      <Container className="relative z-10 py-16 text-center sm:py-24 md:py-32">
         <h2
           className="font-heading font-semibold"
           style={{
@@ -2100,23 +2102,23 @@ function FinalCta() {
         {/* Search Bar without MarkerFrame */}
         <div className="mx-auto mt-8 max-w-xl">
           <form
-            className="flex items-center gap-2 rounded-full bg-white shadow-xl ring-1 ring-[var(--m-border)] p-1.5"
+            className="flex flex-col gap-2 rounded-3xl bg-white p-2 shadow-xl ring-1 ring-[var(--m-border)] sm:flex-row sm:items-center sm:rounded-full sm:p-1.5"
             onSubmit={(e) => {
               e.preventDefault();
               const targetUrl = url.trim() || placeholder;
               navigate({ to: "/signup", search: { url: targetUrl } });
             }}
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--m-bg-2)] border border-[var(--m-border)] text-[var(--m-ink-muted)] ml-1">
+            <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--m-border)] bg-[var(--m-bg-2)] text-[var(--m-ink-muted)] sm:ml-1 sm:flex">
               <Globe className="h-4 w-4" />
             </div>
             <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder={placeholder}
-              className="flex-1 bg-transparent px-2 py-2 text-[15px] outline-none text-[var(--m-ink)]"
+              className="min-h-11 w-full flex-1 rounded-full bg-[var(--m-bg-2)] px-4 py-2 text-center text-[15px] text-[var(--m-ink)] outline-none sm:min-h-0 sm:bg-transparent sm:px-2 sm:text-left"
             />
-            <button type="submit" className="btn-primary shadow-sm inline-flex items-center gap-1">
+            <button type="submit" className="btn-primary w-full gap-1 shadow-sm sm:w-auto">
               Launch my agent for free <ArrowRight />
             </button>
           </form>
@@ -2189,3 +2191,4 @@ function FAQ() {
     </Section>
   );
 }
+

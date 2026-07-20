@@ -20,7 +20,7 @@ export function Section({
   id?: string;
 }) {
   return (
-    <section id={id} className={`py-20 md:py-28 ${className}`}>
+    <section id={id} className={`overflow-x-clip py-16 md:py-28 ${className}`}>
       <Container>{children}</Container>
     </section>
   );

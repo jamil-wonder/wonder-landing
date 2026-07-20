@@ -32,18 +32,18 @@ export function AnnouncementBar() {
       initial={{ y: -40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="bg-[#0e0d0b] text-[#f5efe6] text-sm"
+      className="bg-[#0e0d0b] text-[#f5efe6] text-xs sm:text-sm"
     >
-      <div className="container-page flex items-center justify-between gap-4 py-2.5">
-        <div className="flex items-center gap-3 mx-auto">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--m-accent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-white">
+      <div className="container-page flex items-center justify-between gap-2 py-2 sm:gap-4 sm:py-2.5">
+        <div className="mx-auto flex min-w-0 flex-1 items-center justify-center gap-2 sm:gap-3">
+          <span className="hidden items-center gap-1 rounded-full bg-[var(--m-accent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-white sm:inline-flex">
             Offer
           </span>
           <span className="hidden sm:inline">
             Special Launch Offer: 7-Day Free Trial & 50% off on our full version coming soon! 🎉
           </span>
-          <span className="sm:hidden">7-Day Free Trial & 50% off coming soon! 🎉</span>
-          <Link to="/pricing" className="text-[var(--m-accent)] hover:underline">
+          <span className="min-w-0 truncate sm:hidden">7-Day Free Trial & 50% off coming soon! 🎉</span>
+          <Link to="/pricing" className="shrink-0 text-[var(--m-accent)] hover:underline">
             Join Wishlist →
           </Link>
         </div>
@@ -68,10 +68,10 @@ export function Header() {
       transition={{ duration: 0.45, ease: "easeOut" }}
       className="sticky top-0 z-50 border-b border-[var(--m-border)] bg-[var(--m-bg)]/85 backdrop-blur"
     >
-      <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2">
-          <RocketMark />
-          <span className="font-heading text-lg font-semibold tracking-tight">{brand.name}</span>
+      <div className="container-page flex h-14 items-center justify-between gap-2 sm:h-16 sm:gap-4">
+        <Link to="/" className="flex min-w-0 items-center gap-2">
+          <RocketMark className="h-5 w-5 sm:h-6 sm:w-6" />
+          <span className="truncate font-heading text-base font-semibold tracking-tight sm:text-lg">{brand.name}</span>
         </Link>
         <nav className="hidden lg:flex items-center gap-7 text-sm">
           {nav.map((n) => (
@@ -121,7 +121,7 @@ export function Header() {
             </div>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <div className="hidden md:flex items-center gap-2 text-sm cursor-pointer hover:text-[var(--m-accent-2)] transition-colors group/lang">
             <img src="/uk-flag.svg" alt="English" className="h-3.5 w-5 rounded-[2px] object-cover" />
             <span>English</span>
@@ -130,7 +130,7 @@ export function Header() {
           <Link to="/login" className="hidden md:inline text-sm">
             Log in
           </Link>
-          <Link to="/signup" search={{ url: "" }} className="btn-primary">
+          <Link to="/signup" search={{ url: "" }} className="btn-primary hidden sm:inline-flex">
             Start for free
           </Link>
           <button
@@ -153,20 +153,38 @@ export function Header() {
       </div>
       {mobileOpen && (
         <div className="lg:hidden border-t border-[var(--m-border)] bg-white">
-          <div className="container-page py-4 grid gap-1">
+          <div className="container-page grid gap-1 py-4">
             {nav.map((n) => (
               <Link
                 key={n.label}
                 to={n.to}
                 onClick={() => setMobileOpen(false)}
-                className="py-2 text-base"
+                className="rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--m-bg-2)]"
               >
                 {n.label}
               </Link>
             ))}
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--m-border)] pt-3">
+              <Link
+                to="/login"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center justify-center rounded-full border border-[var(--m-border)] px-4 py-2.5 text-sm font-medium"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                search={{ url: "" }}
+                onClick={() => setMobileOpen(false)}
+                className="btn-primary"
+              >
+                Start free
+              </Link>
+            </div>
           </div>
         </div>
       )}
     </motion.header>
   );
 }
+
