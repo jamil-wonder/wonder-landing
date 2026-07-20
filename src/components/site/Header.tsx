@@ -130,7 +130,7 @@ export function Header() {
           <Link to="/login" className="hidden md:inline text-sm">
             Log in
           </Link>
-          <Link to="/signup" className="btn-primary">
+          <Link to="/signup" search={{ url: "" }} className="btn-primary">
             Start for free
           </Link>
           <button

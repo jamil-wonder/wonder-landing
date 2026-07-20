@@ -159,7 +159,7 @@ function Checkout() {
           {/* Back button */}
           <Link
             to="/signup"
-            search={{ step: 8 }}
+            search={{ url: "" }}
             className="inline-flex items-center gap-2 text-xs font-semibold text-[#4f5b66] hover:text-[#1a1f36] transition-colors mb-10 cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />

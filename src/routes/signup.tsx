@@ -27,6 +27,14 @@ import {
   Zap,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
+import {
+  findWonderCompetitors,
+  openWonderApp,
+  saveWonderBusiness,
+  scrapeWonderBusiness,
+  signupToWonder,
+} from "@/lib/wonderApi";
 
 export const Route = createFileRoute("/signup")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -70,6 +78,93 @@ const CRAWLER_STEPS = [
   "Compiling personalized 12-month citation growth plan...",
 ];
 
+const buildOfferingsFromScrape = (title: string, description: string) => {
+  const text = `${title} ${description}`.toLowerCase();
+  if (text.includes("restaurant") || text.includes("dining") || text.includes("menu") || text.includes("chef")) {
+    return ["Reservations", "Menu", "Private dining"];
+  }
+  if (text.includes("hotel") || text.includes("stay") || text.includes("rooms") || text.includes("spa")) {
+    return ["Room booking", "Restaurant", "Wellness"];
+  }
+  if (text.includes("shop") || text.includes("store") || text.includes("retail")) {
+    return ["Products", "Delivery", "Customer support"];
+  }
+  if (text.includes("agency") || text.includes("marketing") || text.includes("design")) {
+    return ["Strategy", "Creative services", "Campaigns"];
+  }
+  return ["Core service", "Contact page", "About page"];
+};
+
+const extractCategoryFromBackendScrape = (data: { title?: string; description?: string; schemas?: Array<Record<string, unknown>> }) => {
+  for (const schema of data.schemas || []) {
+    const rawType = schema["@type"];
+    const types = Array.isArray(rawType) ? rawType : [rawType];
+    const match = types.find((item) => typeof item === "string" && item.toLowerCase() !== "organization");
+    if (typeof match === "string") {
+      return match.replace(/([a-z])([A-Z])/g, "$1 $2");
+    }
+  }
+
+  const text = `${data.title || ""} ${data.description || ""}`.toLowerCase();
+  if (text.includes("restaurant") || text.includes("dining") || text.includes("menu")) return "Restaurant";
+  if (text.includes("hotel") || text.includes("rooms") || text.includes("stay")) return "Hotel";
+  if (text.includes("cafe") || text.includes("coffee")) return "Cafe";
+  if (text.includes("shop") || text.includes("store") || text.includes("retail")) return "Retail";
+  if (text.includes("agency") || text.includes("marketing")) return "Marketing agency";
+  return "";
+};
+
+const extractLocationFromBackendScrape = (data: { addresses?: string[]; schemas?: Array<Record<string, unknown>> }) => {
+  for (const schema of data.schemas || []) {
+    const address = schema.address;
+    if (!address || typeof address !== "object") continue;
+    const values = [
+      (address as Record<string, unknown>).addressLocality,
+      (address as Record<string, unknown>).addressRegion,
+      (address as Record<string, unknown>).addressCountry,
+    ]
+      .map((item) => String(item || "").trim())
+      .filter(Boolean);
+    if (values.length) return values.join(", ");
+  }
+
+  for (const rawAddress of data.addresses || []) {
+    const cleaned = cleanScrapedLocation(rawAddress);
+    if (cleaned) return cleaned;
+  }
+
+  return "";
+};
+
+const cleanScrapedLocation = (value: unknown) => {
+  const raw = String(value || "")
+    .replace(/\s+/g, " ")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .trim();
+  if (!raw) return "";
+
+  const postcodeMatch = raw.match(/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i);
+  if (postcodeMatch) {
+    const before = raw.slice(0, postcodeMatch.index).trim();
+    const postcode = postcodeMatch[0].toUpperCase().replace(/\s+/, " ");
+    const streetMatch = before.match(/(?:\d+[a-z]?\s+)?[A-Za-z0-9'&., -]{3,80}?(?:Road|Rd|Street|St|Avenue|Ave|Lane|Ln|Drive|Dr|Way|Park|Square|Sq|Place|Pl|Gardens|Gdns),?\s+[A-Za-z .'-]{3,40}$/i);
+    if (streetMatch) {
+      return `${streetMatch[0].replace(/\s+,/g, ",").trim()}, ${postcode}`;
+    }
+    const tail = before.split(/where to find us|find us|contact|opening hours|mon -|monday/i).pop()?.trim();
+    if (tail && tail.length <= 90) return `${tail}, ${postcode}`;
+    return postcode;
+  }
+
+  const cityCountryMatch = raw.match(/\b([A-Za-z .'-]{3,40}),\s*(UK|United Kingdom|England|Scotland|Wales|Ireland|United States|USA|Canada|Australia)\b/i);
+  if (cityCountryMatch) return cityCountryMatch[0].trim();
+
+  const cityOnlyMatch = raw.match(/\b(London|Manchester|Birmingham|Edinburgh|Glasgow|Bristol|Liverpool|Leeds|Cardiff|Dublin|Paris|New York|Los Angeles|Toronto|Sydney|Melbourne)\b/i);
+  if (cityOnlyMatch) return cityOnlyMatch[0];
+
+  return raw.length <= 60 && !/where to find us|mon|sat|sun|opening|book|menu/i.test(raw) ? raw : "";
+};
+
 function SignupOnboarding() {
   const navigate = useNavigate();
   const search = Route.useSearch();
@@ -87,6 +182,9 @@ function SignupOnboarding() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [googleAccessToken, setGoogleAccessToken] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [businessName, setBusinessName] = useState("");
   const [niche, setNiche] = useState("");
@@ -100,6 +198,8 @@ function SignupOnboarding() {
 
   const [competitors, setCompetitors] = useState<string[]>([]);
   const [newCompetitor, setNewCompetitor] = useState("");
+  const [isFindingCompetitors, setIsFindingCompetitors] = useState(false);
+  const [competitorMessage, setCompetitorMessage] = useState("");
 
   // Plan generation progress state
   const [progress, setProgress] = useState(0);
@@ -122,6 +222,7 @@ function SignupOnboarding() {
   } | null>(null);
 
   const terminalRef = useRef<HTMLDivElement>(null);
+  const competitorLookupRef = useRef(0);
 
   // Auto-scroll terminal logs to bottom when progressLogs changes
   useEffect(() => {
@@ -130,50 +231,160 @@ function SignupOnboarding() {
     }
   }, [progressLogs]);
 
-  // Trigger Real Scraper when website URL changes
+  const loadCompetitors = async (options?: {
+    force?: boolean;
+    url?: string;
+    businessName?: string;
+    category?: string;
+    location?: string;
+    description?: string;
+  }) => {
+    const sourceUrl = options?.url || website;
+    const cleanUrl = getCleanDomain(sourceUrl);
+    if (!cleanUrl || sourceUrl === "https://") return;
+    if (!options?.force && competitors.length > 0) return;
+
+    const normalizedUrl = sourceUrl.startsWith("http") ? sourceUrl : `https://${cleanUrl}`;
+    const lookupId = competitorLookupRef.current + 1;
+    competitorLookupRef.current = lookupId;
+    setIsFindingCompetitors(true);
+    setCompetitorMessage("");
+    try {
+      const competitorData = await findWonderCompetitors({
+        url: normalizedUrl,
+        businessName: options?.businessName || businessName || getDomainName(normalizedUrl),
+        category: options?.category || niche || undefined,
+        location: options?.location || location || undefined,
+        description: options?.description || briefDescription || scrapedData?.description || undefined,
+      });
+      if (lookupId !== competitorLookupRef.current) return;
+      const domains = competitorData.map((item) => item.domain).filter(Boolean);
+      setCompetitors(domains);
+      setCompetitorMessage(
+        domains.length
+          ? domains.length >= 4
+            ? "Found 4 competitor suggestions."
+            : `Found ${domains.length} verified competitor${domains.length === 1 ? "" : "s"}. Add ${4 - domains.length} more manually if you want a full set.`
+          : "No verified competitors returned yet. Add competitor domains manually or try again.",
+      );
+    } catch (err) {
+      if (lookupId !== competitorLookupRef.current) return;
+      console.warn("Backend competitor lookup failed:", err);
+      setCompetitorMessage(
+        err instanceof Error
+          ? `Competitor lookup did not return results: ${err.message}. Add domains manually to continue.`
+          : "Competitor lookup did not return results. Add competitor domains manually.",
+      );
+    } finally {
+      if (lookupId === competitorLookupRef.current) {
+        setIsFindingCompetitors(false);
+      }
+    }
+  };
+
+  // Trigger backend scraper when website URL changes
   useEffect(() => {
     let active = true;
     const cleanUrl = getCleanDomain(website);
     if (cleanUrl && cleanUrl.length > 3 && website !== "https://") {
+      competitorLookupRef.current += 1;
       setIsScraping(true);
       setScrapedData(null);
       setLogoError(false);
       setLogoSrc("");
+      setCompetitors([]);
+      setCompetitorMessage("");
       
       const runScraper = async () => {
         try {
-          const data = await scrapeBusinessDetails(website);
+          const normalizedUrl = website.startsWith("http") ? website : `https://${cleanUrl}`;
+          const data = await scrapeWonderBusiness({ url: normalizedUrl });
           if (!active) return;
-          
-          setBusinessName(data.businessName);
-          setNiche(data.niche);
-          setBlogUrl(data.blogUrl);
-          setBriefDescription(data.description);
-          setLocation(data.location);
-          setLanguage(data.language);
-          
+
+          const nextBusinessName = data.businessName || getDomainName(normalizedUrl);
+          const nextDescription = data.description || data.rawMeta?.description || "";
+          const nextCategory = extractCategoryFromBackendScrape(data);
+          const nextLocation = extractLocationFromBackendScrape(data);
+          setBusinessName(nextBusinessName);
+          setNiche(nextCategory);
+          setBlogUrl("");
+          setBriefDescription(nextDescription);
+          setLocation(nextLocation);
+          setLanguage(data.language || "English");
+
+          const inferredOfferings = buildOfferingsFromScrape(data.title || "", nextDescription);
           setOfferings(
-            data.offerings.map((o, idx) => ({
+            inferredOfferings.map((o, idx) => ({
               id: String(idx + 1),
               name: o,
               url: "/" + o.toLowerCase().replace(/ /g, "-"),
             }))
           );
-          
-          setCompetitors(data.competitors);
+
+          setCompetitorMessage("Finding competitor suggestions while you review the setup.");
+
           setLogoSrc(data.logoUrl || "");
           
           setScrapedData({
-            logoText: data.logoText,
-            title: data.title,
-            description: data.description,
-            color: data.color,
-            techStack: data.techStack,
-            seoScore: data.seoScore,
+            logoText: nextBusinessName.slice(0, 2).toUpperCase(),
+            title: data.title || nextBusinessName,
+            description: nextDescription,
+            color: "oklch(0.55 0.18 250)",
+            techStack: data.technologies || [],
+            seoScore: Number(data.scores?.total || 0),
             logoUrl: data.logoUrl,
           });
+
+          void loadCompetitors({
+            force: true,
+            url: normalizedUrl,
+            businessName: nextBusinessName,
+            category: nextCategory,
+            location: nextLocation,
+            description: nextDescription,
+          });
         } catch (err) {
-          console.error("Scraper failed:", err);
+          console.error("Backend scraper failed; using local fallback:", err);
+          try {
+            const fallback = await scrapeBusinessDetails(website);
+            if (!active) return;
+            setBusinessName(fallback.businessName);
+            setNiche(fallback.niche);
+            setBlogUrl(fallback.blogUrl);
+            setBriefDescription(fallback.description);
+            setLocation(fallback.location);
+            setLanguage(fallback.language);
+            setOfferings(
+              fallback.offerings.map((o, idx) => ({
+                id: String(idx + 1),
+                name: o,
+                url: "/" + o.toLowerCase().replace(/ /g, "-"),
+              }))
+            );
+            setCompetitorMessage("Finding competitor suggestions while you review the setup.");
+            setLogoSrc(fallback.logoUrl || "");
+            setScrapedData({
+              logoText: fallback.logoText,
+              title: fallback.title,
+              description: fallback.description,
+              color: fallback.color,
+              techStack: fallback.techStack,
+              seoScore: fallback.seoScore,
+              logoUrl: fallback.logoUrl,
+            });
+
+            const normalizedUrl = website.startsWith("http") ? website : `https://${cleanUrl}`;
+            void loadCompetitors({
+              force: true,
+              url: normalizedUrl,
+              businessName: fallback.businessName,
+              category: fallback.niche,
+              location: fallback.location,
+              description: fallback.description,
+            });
+          } catch (fallbackErr) {
+            console.error("Fallback scraper failed:", fallbackErr);
+          }
         } finally {
           if (active) {
             setIsScraping(false);
@@ -183,13 +394,23 @@ function SignupOnboarding() {
 
       runScraper();
     } else {
+      competitorLookupRef.current += 1;
       setScrapedData(null);
+      setCompetitors([]);
+      setCompetitorMessage("");
+      setIsFindingCompetitors(false);
     }
 
     return () => {
       active = false;
     };
   }, [website]);
+
+  useEffect(() => {
+    if (step === 5 && !isFindingCompetitors && competitors.length === 0) {
+      void loadCompetitors();
+    }
+  }, [step]);
 
   // CLI Spinner Animation Loop
   useEffect(() => {
@@ -259,14 +480,71 @@ function SignupOnboarding() {
   };
 
   const addCompetitor = () => {
-    if (newCompetitor.trim() && !competitors.includes(newCompetitor.trim())) {
-      setCompetitors([...competitors, newCompetitor.trim()]);
+    const cleanCompetitor = getCleanDomain(newCompetitor);
+    if (competitors.length >= 4) {
+      setCompetitorMessage("You already have 4 competitors saved for onboarding.");
+      return;
+    }
+    if (cleanCompetitor && !competitors.includes(cleanCompetitor)) {
+      setCompetitors([...competitors, cleanCompetitor]);
+      setCompetitorMessage("");
       setNewCompetitor("");
     }
   };
 
   const removeCompetitor = (comp: string) => {
     setCompetitors(competitors.filter((c) => c !== comp));
+  };
+
+  const completeOnboarding = async () => {
+    setSubmitError("");
+
+    if (!googleAccessToken && (!email.trim() || !password)) {
+      setSubmitError("Please add your email and password before opening the dashboard.");
+      setStep(2);
+      return;
+    }
+    if (!googleAccessToken && password.length < 8) {
+      setSubmitError("Password must be at least 8 characters.");
+      setStep(2);
+      return;
+    }
+    if (!googleAccessToken && password !== confirmPassword) {
+      setSubmitError("Password and confirm password do not match.");
+      setStep(2);
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const cleanWebsite = website.startsWith("http") ? website : `https://${getCleanDomain(website)}`;
+      const accessToken =
+        googleAccessToken ||
+        (
+          await signupToWonder({
+            name: businessName.trim() || email.trim().split("@")[0] || "Wonderscore user",
+            email: email.trim().toLowerCase(),
+            password,
+          })
+        ).access_token;
+
+      await saveWonderBusiness(accessToken, {
+        url: cleanWebsite,
+        businessName: businessName.trim() || getDomainName(cleanWebsite),
+        category: niche.trim(),
+        location: location.trim(),
+        logoUrl: logoSrc || scrapedData?.logoUrl || undefined,
+        businessDescription: briefDescription.trim() || scrapedData?.description || undefined,
+        services: offerings.map((item) => item.name).filter(Boolean),
+        competitors,
+        trackedPages: offerings.map((item) => item.url).filter(Boolean).slice(0, 5),
+      });
+
+      await openWonderApp(accessToken, "/");
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Unable to complete signup.");
+      setIsSubmitting(false);
+    }
   };
 
   // Pricing Plans (Matches Landing Page Growth Plan)
@@ -284,6 +562,15 @@ function SignupOnboarding() {
       ],
     },
   ];
+
+  const continueDisabled =
+    (step === 1 && (isScraping || !scrapedData)) ||
+    (step === 2 &&
+      !googleAccessToken &&
+      (!email.trim() ||
+        password.length < 8 ||
+        password !== confirmPassword)) ||
+    (step === 5 && (isFindingCompetitors || competitors.length === 0));
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans selection:bg-[var(--m-accent)] selection:text-white">
@@ -538,38 +825,45 @@ function SignupOnboarding() {
                           </p>
                         </div>
 
-                        {/* Continue with Google */}
-                        <button className="w-full py-3 px-4 rounded-sm border border-slate-200 bg-primary/10 hover:bg-slate-50 text-slate-800 font-semibold text-sm transition-all cursor-pointer flex items-center justify-center gap-2.5">
-                          <svg className="h-4 w-4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                              d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                              fill="#4285F4"
+                        {googleAccessToken ? (
+                          <div className="rounded-sm border border-emerald-200 bg-emerald-50 px-4 py-3">
+                            <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
+                              <CheckCircle2 className="h-4 w-4" />
+                              Google account connected
+                            </div>
+                            <p className="mt-1 text-xs text-emerald-700">{email}</p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setGoogleAccessToken("");
+                                setEmail("");
+                              }}
+                              className="mt-2 text-xs font-semibold text-emerald-800 underline"
+                            >
+                              Use email signup instead
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <GoogleAuthButton
+                              onAuthenticated={(auth) => {
+                                setSubmitError("");
+                                setGoogleAccessToken(auth.access_token);
+                                setEmail(auth.user.email);
+                                setStep(3);
+                              }}
+                              onError={setSubmitError}
                             />
-                            <path
-                              d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                              fill="#34A853"
-                            />
-                            <path
-                              d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                              fill="#FBBC05"
-                            />
-                            <path
-                              d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                              fill="#EA4335"
-                            />
-                          </svg>
-                          Continue with Google
-                        </button>
 
-                        <div className="relative flex py-2 items-center">
-                          <div className="flex-grow border-t border-slate-100"></div>
-                          <span className="flex-shrink mx-4 text-slate-400 font-mono text-[10px] uppercase font-bold tracking-wider">
-                            or email signup
-                          </span>
-                          <div className="flex-grow border-t border-slate-100"></div>
-                        </div>
+                            <div className="relative flex py-2 items-center">
+                              <div className="flex-grow border-t border-slate-100"></div>
+                              <span className="flex-shrink mx-4 text-slate-400 font-mono text-[10px] uppercase font-bold tracking-wider">
+                                or email signup
+                              </span>
+                              <div className="flex-grow border-t border-slate-100"></div>
+                            </div>
 
-                        <div className="space-y-3">
+                            <div className="space-y-3">
                           <div>
                             <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
                               Email Address
@@ -617,7 +911,9 @@ function SignupOnboarding() {
                               />
                             </div>
                           </div>
-                        </div>
+                            </div>
+                          </>
+                        )}
 
                         <div className="pt-2 text-center">
                           <Link
@@ -823,7 +1119,7 @@ function SignupOnboarding() {
                             Who are your <em className="not-italic text-[var(--m-accent)]" style={{ fontStyle: "italic" }}>competitors?</em>
                           </h2>
                           <p className="mt-2.5 text-slate-500 text-sm leading-relaxed">
-                            Wonderscore scans these websites to compare backlink profiles and content gaps in Google & Claude citation results.
+                            Wonderscore suggests up to 4 competitors. If fewer are found, add the missing domains manually.
                           </p>
                         </div>
 
@@ -850,14 +1146,52 @@ function SignupOnboarding() {
 
                         {/* Competitors list */}
                         <div className="space-y-2.5">
-                          <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                            Competitor domains
-                          </h4>
+                          <div className="flex items-center justify-between gap-3">
+                            <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                              Competitor domains
+                            </h4>
+                            <button
+                              type="button"
+                              onClick={() => loadCompetitors({ force: true })}
+                              disabled={isFindingCompetitors}
+                              className="inline-flex items-center gap-1.5 rounded-sm border border-blue-100 bg-blue-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-600 transition-colors hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-70"
+                            >
+                              {isFindingCompetitors ? (
+                                <>
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                  Checking
+                                </>
+                              ) : competitors.length ? "Refresh suggestions" : "Find competitors"}
+                            </button>
+                          </div>
+                          {competitorMessage && (
+                            <p className="text-xs font-medium text-slate-400">{competitorMessage}</p>
+                          )}
                           {competitors.length === 0 ? (
-                            <p className="text-xs text-slate-400 italic">No competitors defined. Add some above.</p>
+                            isFindingCompetitors ? (
+                              <div className="rounded-sm border border-blue-100 bg-white px-5 py-6">
+                                <div className="flex items-center gap-4">
+                                  <div className="flex h-11 w-11 items-center justify-center rounded-sm border border-blue-100 bg-blue-50 text-blue-600">
+                                    <Loader2 className="h-5 w-5 animate-spin" />
+                                  </div>
+                                  <div>
+                                    <p className="text-sm font-bold text-slate-900">Finding competitor suggestions</p>
+                                    <p className="mt-1 text-xs font-medium text-slate-400">This usually takes a few seconds.</p>
+                                  </div>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="rounded-sm border border-dashed border-slate-200 bg-white/60 px-4 py-5 text-xs text-slate-400">
+                                No competitors selected yet. Add a domain or click Find competitors.
+                              </div>
+                            )
                           ) : (
-                            <div className="flex flex-wrap gap-2">
-                              {competitors.map((c) => (
+                            <div className="space-y-2">
+                              <div className="text-xs font-medium text-slate-500">
+                                {competitors.length}/4 competitors selected
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                {competitors.map((c) => (
                                 <div
                                   key={c}
                                   className="inline-flex items-center gap-2 bg-slate-900 text-white pl-2.5 pr-2 py-1.5 rounded-full text-xs font-medium transition-all"
@@ -875,10 +1209,11 @@ function SignupOnboarding() {
                                     onClick={() => removeCompetitor(c)}
                                     className="p-0.5 rounded-full hover:bg-white/20 text-white/70 hover:text-white transition-colors"
                                   >
-                                    ×
+                                    x
                                   </button>
                                 </div>
-                              ))}
+                                ))}
+                              </div>
                             </div>
                           )}
                         </div>
@@ -1112,6 +1447,11 @@ function SignupOnboarding() {
                 </AnimatePresence>
 
                 {/* Left Side Buttons */}
+                {submitError && (
+                  <div className="mt-6 rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+                    {submitError}
+                  </div>
+                )}
                 <div className="mt-8 flex items-center justify-between gap-4">
                   {step > 1 && step < 7 ? (
                     <button
@@ -1128,24 +1468,43 @@ function SignupOnboarding() {
                   {step < 7 ? (
                     <button
                       onClick={() => setStep(step + 1)}
-                      disabled={step === 1 && (isScraping || !scrapedData)}
+                      disabled={continueDisabled}
                       className={`font-semibold text-sm px-6 py-3 rounded-sm transition-all flex items-center gap-1.5 shadow-md ml-auto ${
-                        step === 1 && (isScraping || !scrapedData)
+                        continueDisabled
                           ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
                           : "bg-[var(--m-accent)] hover:bg-blue-600 text-white cursor-pointer shadow-blue-500/10"
                       }`}
                     >
-                      Continue
-                      <ArrowRight className="h-4 w-4" />
+                      {step === 5 && isFindingCompetitors ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Finding
+                        </>
+                      ) : (
+                        <>
+                          Continue
+                          <ArrowRight className="h-4 w-4" />
+                        </>
+                      )}
                     </button>
                   ) : (
                     progress >= 100 && (
                       <button
-                        onClick={() => setStep(8)}
-                        className="bg-[var(--m-accent)] hover:bg-blue-600 text-white font-semibold text-sm px-8 py-3.5 rounded-sm transition-all cursor-pointer flex items-center gap-1.5 ml-auto"
+                        onClick={completeOnboarding}
+                        disabled={isSubmitting}
+                        className="bg-[var(--m-accent)] hover:bg-blue-600 text-white font-semibold text-sm px-8 py-3.5 rounded-sm transition-all cursor-pointer flex items-center gap-1.5 ml-auto disabled:cursor-not-allowed disabled:opacity-70"
                       >
-                        View Your Plan
-                        <ArrowRight className="h-4 w-4" />
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            Creating account
+                          </>
+                        ) : (
+                          <>
+                            Open Dashboard
+                            <ArrowRight className="h-4 w-4" />
+                          </>
+                        )}
                       </button>
                     )
                   )}
@@ -1533,6 +1892,20 @@ function SignupOnboarding() {
                             onError={(e) => { (e.target as HTMLElement).style.display = "none"; }}
                           />
                           <span>{competitors[2]}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {competitors[3] && (
+                      <div className="orbit-pill-4 z-20">
+                        <div className="flex max-w-[170px] items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white shadow-md" style={{ transform: "translate(-50%, -50%)" }}>
+                          <img
+                            src={`https://www.google.com/s2/favicons?sz=32&domain=${competitors[3]}`}
+                            className="h-3.5 w-3.5 shrink-0 rounded-sm bg-white object-contain"
+                            alt=""
+                            onError={(e) => { (e.target as HTMLElement).style.display = "none"; }}
+                          />
+                          <span className="min-w-0 truncate">{competitors[3]}</span>
                         </div>
                       </div>
                     )}
