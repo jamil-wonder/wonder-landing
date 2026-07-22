@@ -52,8 +52,8 @@ export const footerCols = [
   {
     title: "Legal",
     links: [
-      { label: "Terms", to: "/legal/terms" },
-      { label: "Privacy", to: "/legal/privacy" },
+      { label: "Terms", to: "/terms-of-service" },
+      { label: "Privacy", to: "/privacy-policy" },
     ],
   },
 ];

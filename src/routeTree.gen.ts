@@ -9,7 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as CheckoutRouteImport } from './routes/checkout'
@@ -26,9 +28,19 @@ import { Route as SeoForSlugRouteImport } from './routes/seo-for.$slug'
 import { Route as IntegrationsSlugRouteImport } from './routes/integrations.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 
+const TermsOfServiceRoute = TermsOfServiceRouteImport.update({
+  id: '/terms-of-service',
+  path: '/terms-of-service',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -113,7 +125,9 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/signup': typeof SignupRoute
+  '/terms-of-service': typeof TermsOfServiceRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/integrations/$slug': typeof IntegrationsSlugRoute
   '/seo-for/$slug': typeof SeoForSlugRoute
@@ -131,7 +145,9 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/signup': typeof SignupRoute
+  '/terms-of-service': typeof TermsOfServiceRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/integrations/$slug': typeof IntegrationsSlugRoute
   '/seo-for/$slug': typeof SeoForSlugRoute
@@ -150,7 +166,9 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/signup': typeof SignupRoute
+  '/terms-of-service': typeof TermsOfServiceRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/integrations/$slug': typeof IntegrationsSlugRoute
   '/seo-for/$slug': typeof SeoForSlugRoute
@@ -170,7 +188,9 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/login'
     | '/pricing'
+    | '/privacy-policy'
     | '/signup'
+    | '/terms-of-service'
     | '/blog/$slug'
     | '/integrations/$slug'
     | '/seo-for/$slug'
@@ -188,7 +208,9 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/login'
     | '/pricing'
+    | '/privacy-policy'
     | '/signup'
+    | '/terms-of-service'
     | '/blog/$slug'
     | '/integrations/$slug'
     | '/seo-for/$slug'
@@ -206,7 +228,9 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/login'
     | '/pricing'
+    | '/privacy-policy'
     | '/signup'
+    | '/terms-of-service'
     | '/blog/$slug'
     | '/integrations/$slug'
     | '/seo-for/$slug'
@@ -225,7 +249,9 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   LoginRoute: typeof LoginRoute
   PricingRoute: typeof PricingRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   SignupRoute: typeof SignupRoute
+  TermsOfServiceRoute: typeof TermsOfServiceRoute
   BlogSlugRoute: typeof BlogSlugRoute
   IntegrationsSlugRoute: typeof IntegrationsSlugRoute
   SeoForSlugRoute: typeof SeoForSlugRoute
@@ -240,11 +266,25 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms-of-service': {
+      id: '/terms-of-service'
+      path: '/terms-of-service'
+      fullPath: '/terms-of-service'
+      preLoaderRoute: typeof TermsOfServiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -361,7 +401,9 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   SignupRoute: SignupRoute,
+  TermsOfServiceRoute: TermsOfServiceRoute,
   BlogSlugRoute: BlogSlugRoute,
   IntegrationsSlugRoute: IntegrationsSlugRoute,
   SeoForSlugRoute: SeoForSlugRoute,
