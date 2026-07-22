@@ -24,9 +24,15 @@ const solutionDetails: Record<string, { icon: React.ComponentType<any>; subtitle
   },
 };
 
-export function AnnouncementBar() {
+export function AnnouncementBar({ onDismiss }: { onDismiss?: () => void }) {
   const [open, setOpen] = useState(true);
   if (!open) return null;
+
+  const dismiss = () => {
+    setOpen(false);
+    onDismiss?.();
+  };
+
   return (
     <motion.div
       initial={{ y: -40, opacity: 0 }}
@@ -49,7 +55,7 @@ export function AnnouncementBar() {
         </div>
         <button
           aria-label="Dismiss"
-          onClick={() => setOpen(false)}
+          onClick={dismiss}
           className="text-white/60 hover:text-white"
         >
           ×
@@ -59,14 +65,31 @@ export function AnnouncementBar() {
   );
 }
 
-export function Header() {
+export function SiteTopChrome() {
+  const [announcementOpen, setAnnouncementOpen] = useState(true);
+
+  return (
+    <>
+      <div className="fixed inset-x-0 top-0 z-[100]">
+        {announcementOpen && <AnnouncementBar onDismiss={() => setAnnouncementOpen(false)} />}
+        <Header sticky={false} />
+      </div>
+      <div
+        aria-hidden="true"
+        className={announcementOpen ? "h-[88px] sm:h-[104px]" : "h-14 sm:h-16"}
+      />
+    </>
+  );
+}
+
+export function Header({ sticky = true }: { sticky?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   return (
     <motion.header
       initial={{ y: -15, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.45, ease: "easeOut" }}
-      className="sticky top-0 z-50 border-b border-[var(--m-border)] bg-[var(--m-bg)]/85 backdrop-blur"
+      className={`${sticky ? "sticky top-0 z-50" : "relative z-50"} border-b border-[var(--m-border)] bg-[var(--m-bg)]/85 backdrop-blur`}
     >
       <div className="container-page flex h-14 items-center justify-between gap-2 sm:h-16 sm:gap-4">
         <Link to="/" className="flex min-w-0 items-center gap-2">
