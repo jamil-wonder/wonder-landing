@@ -56,6 +56,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Your AI CMO for ChatGPT, Claude and Gemini. Six agents automate SEO content, schema, citations, and technical fixes — one flat plan, 7-day free trial.",
       },
+      { name: "google-site-verification", content: "QTlRMGQpMI9r7V2Vq71lnC3fa95iuRBxts6ZGBkNRoA" },
       { name: "author", content: "Wonderscore" },
       { property: "og:title", content: "Wonderscore — AI SEO agents for ChatGPT, Claude & Gemini" },
       { property: "og:description", content: "Six AI marketing agents that get your brand cited across every answer engine." },
