@@ -140,7 +140,6 @@ function PrivacyPolicy() {
     <SiteLayout>
       <Section className="!pb-10 !pt-20 md:!pt-24">
         <div className="mx-auto max-w-4xl text-center">
-          <Eyebrow>Legal</Eyebrow>
           <div className="mt-6 flex justify-center">
             <RocketMark className="h-10 w-10" />
           </div>
