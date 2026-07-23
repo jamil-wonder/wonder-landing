@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { Header } from "@/components/site/Header";
 import { scrapeBusinessDetails, getCleanDomain, getDomainName } from "@/utils/scraper";
+import { PasswordField } from "@/components/auth/PasswordField";
 import {
   Globe,
   Building,
@@ -14,7 +15,6 @@ import {
   Plus,
   Edit2,
   CheckCircle2,
-  Lock,
   Mail,
   User,
   Loader2,
@@ -77,6 +77,19 @@ const CRAWLER_STEPS = [
   "Querying ChatGPT, Claude & Gemini search models...",
   "Compiling personalized 12-month citation growth plan...",
 ];
+
+const COMPETITOR_LOOKUP_STEPS = [
+  "Preparing search prompts",
+  "Checking AI recommendations",
+  "Reading competitor signals",
+  "Verifying domains",
+];
+
+const formatElapsedTime = (seconds: number) => {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+};
 
 const buildOfferingsFromScrape = (title: string, description: string) => {
   const text = `${title} ${description}`.toLowerCase();
@@ -200,6 +213,7 @@ function SignupOnboarding() {
   const [newCompetitor, setNewCompetitor] = useState("");
   const [isFindingCompetitors, setIsFindingCompetitors] = useState(false);
   const [competitorMessage, setCompetitorMessage] = useState("");
+  const [competitorLookupSeconds, setCompetitorLookupSeconds] = useState(0);
 
   // Plan generation progress state
   const [progress, setProgress] = useState(0);
@@ -248,6 +262,7 @@ function SignupOnboarding() {
     const lookupId = competitorLookupRef.current + 1;
     competitorLookupRef.current = lookupId;
     setIsFindingCompetitors(true);
+    setCompetitorLookupSeconds(0);
     setCompetitorMessage("");
     try {
       const competitorData = await findWonderCompetitors({
@@ -412,6 +427,16 @@ function SignupOnboarding() {
     }
   }, [step]);
 
+  useEffect(() => {
+    if (!isFindingCompetitors) return;
+
+    const timer = window.setInterval(() => {
+      setCompetitorLookupSeconds((current) => current + 1);
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [isFindingCompetitors]);
+
   // CLI Spinner Animation Loop
   useEffect(() => {
     if (step === 7 && progress < 100) {
@@ -571,6 +596,18 @@ function SignupOnboarding() {
         password.length < 8 ||
         password !== confirmPassword)) ||
     (step === 5 && (isFindingCompetitors || competitors.length === 0));
+  const competitorProgress = isFindingCompetitors
+    ? Math.min(92, 8 + competitorLookupSeconds * 0.28)
+    : competitors.length > 0
+      ? 100
+      : 0;
+  const competitorLookupStep =
+    COMPETITOR_LOOKUP_STEPS[
+      Math.min(
+        COMPETITOR_LOOKUP_STEPS.length - 1,
+        Math.floor(competitorLookupSeconds / 60),
+      )
+    ];
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans selection:bg-[var(--m-accent)] selection:text-white">
@@ -880,37 +917,21 @@ function SignupOnboarding() {
                             </div>
                           </div>
 
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                              Password
-                            </label>
-                            <div className="relative rounded-sm border border-slate-200 bg-white px-4 py-3 flex items-center focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-[var(--m-accent)] transition-all">
-                              <Lock className="h-4 w-4 text-slate-400 mr-2.5 shrink-0" />
-                              <input
-                                type="password"
-                                className="bg-transparent border-none outline-none text-slate-900 text-sm w-full font-medium"
-                                placeholder="••••••••"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                              Confirm Password
-                            </label>
-                            <div className="relative rounded-sm border border-slate-200 bg-white px-4 py-3 flex items-center focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-[var(--m-accent)] transition-all">
-                              <Lock className="h-4 w-4 text-slate-400 mr-2.5 shrink-0" />
-                              <input
-                                type="password"
-                                className="bg-transparent border-none outline-none text-slate-900 text-sm w-full font-medium"
-                                placeholder="••••••••"
-                                value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
-                              />
-                            </div>
-                          </div>
+                          <PasswordField
+                            label="Password"
+                            value={password}
+                            onChange={setPassword}
+                            autoComplete="new-password"
+                            placeholder="Create a password"
+                            showStrength
+                          />
+                          <PasswordField
+                            label="Confirm Password"
+                            value={confirmPassword}
+                            onChange={setConfirmPassword}
+                            autoComplete="new-password"
+                            placeholder="Confirm your password"
+                          />
                             </div>
                           </>
                         )}
@@ -1164,22 +1185,36 @@ function SignupOnboarding() {
                               ) : competitors.length ? "Refresh suggestions" : "Find competitors"}
                             </button>
                           </div>
-                          {competitorMessage && (
+                          {isFindingCompetitors && (
+                            <div className="rounded-sm border border-blue-100 bg-white p-4">
+                              <div className="mb-3 flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                  <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-blue-100 bg-blue-50 text-blue-600">
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                  </div>
+                                  <div>
+                                    <p className="text-sm font-bold text-slate-900">{competitorLookupStep}</p>
+                                    <p className="text-[11px] font-medium text-slate-400">Can take 1-5 min</p>
+                                  </div>
+                                </div>
+                                <span className="font-mono text-xs font-bold text-blue-600">
+                                  {formatElapsedTime(competitorLookupSeconds)}
+                                </span>
+                              </div>
+                              <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                                <div
+                                  className="h-full rounded-full bg-[var(--m-accent)] transition-all duration-500"
+                                  style={{ width: `${competitorProgress}%` }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                          {competitorMessage && !isFindingCompetitors && (
                             <p className="text-xs font-medium text-slate-400">{competitorMessage}</p>
                           )}
                           {competitors.length === 0 ? (
                             isFindingCompetitors ? (
-                              <div className="rounded-sm border border-blue-100 bg-white px-5 py-6">
-                                <div className="flex items-center gap-4">
-                                  <div className="flex h-11 w-11 items-center justify-center rounded-sm border border-blue-100 bg-blue-50 text-blue-600">
-                                    <Loader2 className="h-5 w-5 animate-spin" />
-                                  </div>
-                                  <div>
-                                    <p className="text-sm font-bold text-slate-900">Finding competitor suggestions</p>
-                                    <p className="mt-1 text-xs font-medium text-slate-400">This usually takes a few seconds.</p>
-                                  </div>
-                                </div>
-                              </div>
+                              null
                             ) : (
                               <div className="rounded-sm border border-dashed border-slate-200 bg-white/60 px-4 py-5 text-xs text-slate-400">
                                 No competitors selected yet. Add a domain or click Find competitors.

@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Header } from "@/components/site/Header";
-import { Lock, Mail, Compass } from "lucide-react";
-import { motion } from "framer-motion";
-import { Input } from "@/components/ui/input";
+import { Mail, Compass } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { loginToWonder, openWonderApp } from "@/lib/wonderApi";
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
+import { PasswordField } from "@/components/auth/PasswordField";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -104,22 +103,15 @@ function LoginComponent() {
                   </div>
                 </div>
 
-                <div>
-                  <Label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                    Password
-                  </Label>
-                  <div className="relative rounded-sm border border-slate-200 bg-white px-4 py-3 flex items-center focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-[var(--m-accent)] transition-all">
-                    <Lock className="h-4 w-4 text-slate-400 mr-2.5 shrink-0" />
-                    <input
-                      type="password"
-                      required
-                      className="bg-transparent border-none outline-none text-slate-900 text-sm w-full font-medium"
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </div>
-                </div>
+                <PasswordField
+                  label="Password"
+                  value={password}
+                  onChange={setPassword}
+                  required
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  showStrength
+                />
 
                 <div className="pt-2">
                   <button
