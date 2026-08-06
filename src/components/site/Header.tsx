@@ -24,6 +24,8 @@ const solutionDetails: Record<string, { icon: React.ComponentType<any>; subtitle
   },
 };
 
+const APP_URL = "https://app.wonderscore.ai";
+
 export function AnnouncementBar({ onDismiss }: { onDismiss?: () => void }) {
   const [open, setOpen] = useState(true);
   if (!open) return null;
@@ -150,12 +152,12 @@ export function Header({ sticky = true }: { sticky?: boolean }) {
             <span>English</span>
             <ChevronDown className="h-3.5 w-3.5 opacity-60 transition-transform group-hover/lang:rotate-180" />
           </div>
-          <Link to="/login" className="hidden md:inline text-sm">
+          <a href={APP_URL} className="hidden md:inline text-sm">
             Log in
-          </Link>
-          <Link to="/signup" search={{ url: "" }} className="btn-primary hidden sm:inline-flex">
+          </a>
+          <a href={APP_URL} className="btn-primary hidden sm:inline-flex">
             Start for free
-          </Link>
+          </a>
           <button
             className="lg:hidden ml-1"
             aria-label="Menu"
@@ -188,21 +190,20 @@ export function Header({ sticky = true }: { sticky?: boolean }) {
               </Link>
             ))}
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--m-border)] pt-3">
-              <Link
-                to="/login"
+              <a
+                href={APP_URL}
                 onClick={() => setMobileOpen(false)}
                 className="inline-flex items-center justify-center rounded-full border border-[var(--m-border)] px-4 py-2.5 text-sm font-medium"
               >
                 Log in
-              </Link>
-              <Link
-                to="/signup"
-                search={{ url: "" }}
+              </a>
+              <a
+                href={APP_URL}
                 onClick={() => setMobileOpen(false)}
                 className="btn-primary"
               >
                 Start free
-              </Link>
+              </a>
             </div>
           </div>
         </div>
